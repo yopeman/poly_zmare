@@ -11,9 +11,9 @@ const app = express();
 app.use(cors());
 app.use(helmet());
 app.use(rate_limit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: 'Too many requests, please try again later.'
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: 'Too many requests, please try again later.'
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -41,3 +41,4 @@ if (process.env.NODE_ENV !== 'vercel') {
     });
 }
 export default app;
+//skwdaldsksk
