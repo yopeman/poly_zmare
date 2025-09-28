@@ -13,7 +13,7 @@ const storage = multer.diskStorage({
 
 // File filter (optional: only allow images/videos)
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith("image/") || file.mimetype.startsWith("audios/")) {
+  if (file.mimetype.startsWith("image/") || file.mimetype.startsWith("audio/")) {
     cb(null, true);
   } else {
     cb(new Error("Only images and audios are allowed!"), false);
