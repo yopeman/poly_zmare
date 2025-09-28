@@ -11,9 +11,9 @@ const app = express();
 app.use(cors());
 app.use(helmet());
 app.use(rate_limit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: 'Too many requests, please try again later.'
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: 'Too many requests, please try again later.'
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -31,7 +31,7 @@ mongoose.connect(process.env.MONGODB_URL)
     .catch(err => console.error('MongoDB connection error:', err));
 
 app.get('/api', (req, res) => {
-    res.json('Poly zmare server is live...');
+    res.json('Poly zmare server is live...'); // wuerkusef
 });
 
 if (process.env.NODE_ENV !== 'vercel') {
