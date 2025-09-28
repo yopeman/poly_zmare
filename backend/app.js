@@ -6,8 +6,7 @@ import mongoose from 'mongoose';
 import cors from 'cors';
 import helmet from 'helmet';
 import rate_limit from 'express-rate-limit';
-const authRoutes = require('./routes/authRoutes');
-
+import authRoutes from './routes/auth.js';
 const app = express();
 app.use(cors());
 app.use(helmet());
