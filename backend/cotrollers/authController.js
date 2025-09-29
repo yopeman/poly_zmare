@@ -1,4 +1,4 @@
-exports.forgotPassword = async (req, res) => {
+export async function forgotPassword(req, res) {
     try {
         const user = await User.findOne({ email: req.body.email });
         if (!user) {
@@ -27,9 +27,9 @@ exports.forgotPassword = async (req, res) => {
         console.error("FORGOT PASSWORD ERROR: ", err);
         res.status(500).json({ error: 'There was an error sending the email. Try again later.' });
     }
-};
+}
 
-exports.resetPassword = async (req, res) => {
+export async function resetPassword(req, res) {
     try {
         const hashedToken = crypto
             .createHash('sha256')
@@ -69,4 +69,4 @@ exports.resetPassword = async (req, res) => {
         console.error("RESET PASSWORD ERROR: ", err);
         res.status(500).json({ error: 'Server error while resetting password.' });
     }
-};
+}
