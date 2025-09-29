@@ -7,6 +7,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rate_limit from 'express-rate-limit';
 import authRoutes from './routes/auth.js';
+
 const app = express();
 app.use(cors());
 app.use(helmet());
@@ -17,6 +18,7 @@ app.use(rate_limit({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/api/auth', authRoutes);
 app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "*");
     res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
@@ -41,4 +43,3 @@ if (process.env.NODE_ENV !== 'vercel') {
     });
 }
 export default app;
-//skwdaldsksk
