@@ -5,7 +5,6 @@ const mezmursSchema = new mongoose.Schema({
         type: String,
         required: true,
         trim: true, // Trim whitespace
-        maxlength: [100, 'Title cannot exceed 100 characters.'] // Limit title length
     },
     zemary: {
         type: String,
@@ -25,15 +24,19 @@ const mezmursSchema = new mongoose.Schema({
         required: true,
         trim: true // Trim whitespace
     },
-    audioUrl: {
+    imagePublicKey: {
         type: String,
         required: true,
-        validate: {
-            validator: function(v) {
-                return /^(https?:\/\/.*\.(?:mp3|wav|ogg))$/i.test(v); // Validate audio URL format
-            },
-            message: props => `${props.value} is not a valid audio URL!`
-        }
+        unique: true, // Ensure imagePublicKey is unique
+    },
+    audioUrl: {
+        type: String,
+        required: true
+    },
+    audioPublicKey: {
+        type: String,
+        required: true,
+        unique: true, // Ensure audioPublicKey is unique
     },
     searchCount: {
         type: Number,
