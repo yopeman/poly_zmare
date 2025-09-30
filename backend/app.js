@@ -7,6 +7,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rate_limit from 'express-rate-limit';
 import authRoutes from './routes/authRoutes.js';
+import mezmurRoutes from './routes/mezmurRoutes.js';
 
 const app = express();
 app.use(cors());
@@ -26,6 +27,7 @@ app.use((req, res, next) => {
     next();
 });
 app.use('/api/auth', authRoutes);
+app.use('/api/mezmurs', mezmurRoutes);
 
 mongoose.connect(process.env.MONGODB_URL)
     .catch(err => console.error('MongoDB connection error:', err));
