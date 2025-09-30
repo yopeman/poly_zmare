@@ -1,6 +1,5 @@
 import Mezmurs from '../models/mezmurs.js';
 
-// Response helper function
 const sendResponse = (res, success, message, data = null, error = null, statusCode = 200) => {
     const response = {
         success,
@@ -11,12 +10,11 @@ const sendResponse = (res, success, message, data = null, error = null, statusCo
     return res.status(statusCode).json(response);
 };
 
-// POST /api/mezmurs - Create new mezmur (Auth required)
 export const createMezmur = async (req, res) => {
     try {
         const { title, zemary, poemType, poemContent, imagePublicKey, audioUrl, audioPublicKey } = req.body;
 
-        // Check for duplicate public keys
+        
         const existingMezmur = await Mezmurs.findOne({
             $or: [
                 { imagePublicKey },
@@ -82,13 +80,12 @@ export const createMezmur = async (req, res) => {
     }
 };
 
-// PUT /api/mezmurs/:id - Update mezmur (Auth required)
 export const updateMezmur = async (req, res) => {
     try {
         const { id } = req.params;
         const updateData = { ...req.body };
 
-        // Don't allow updating searchCount via this endpoint
+       
         delete updateData.searchCount;
 
         const updatedMezmur = await Mezmurs.findByIdAndUpdate(
@@ -155,7 +152,7 @@ export const updateMezmur = async (req, res) => {
     }
 };
 
-// DELETE /api/mezmurs/:id - Delete mezmur (Auth required)
+
 export const deleteMezmur = async (req, res) => {
     try {
         const { id } = req.params;
@@ -205,7 +202,6 @@ export const deleteMezmur = async (req, res) => {
     }
 };
 
-// GET /api/mezmurs/search - Search mezmurs (No auth required)
 export const searchMezmurs = async (req, res) => {
     try {
         const { query = '', limit = 25, page = 1 } = req.query;
@@ -214,7 +210,7 @@ export const searchMezmurs = async (req, res) => {
         const pageNum = parseInt(page);
         const offset = (pageNum - 1) * limitNum;
 
-        // Build search filter
+
         let filter = {};
         if (query && query.trim() !== '') {
             filter = {
@@ -226,7 +222,6 @@ export const searchMezmurs = async (req, res) => {
             };
         }
 
-        // Execute search with pagination
         const [mezmurs, totalCount] = await Promise.all([
             Mezmurs.find(filter)
                 .select('-__v')
@@ -236,7 +231,7 @@ export const searchMezmurs = async (req, res) => {
             Mezmurs.countDocuments(filter)
         ]);
 
-        // Increment search count for found mezmurs if query is provided
+       
         if (query && query.trim() !== '' && mezmurs.length > 0) {
             const mezmurIds = mezmurs.map(mezmur => mezmur._id);
             await Mezmurs.updateMany(
@@ -278,7 +273,6 @@ export const searchMezmurs = async (req, res) => {
     }
 };
 
-// GET /api/mezmurs/:id - Get mezmur by ID (No auth required)
 export const getMezmurById = async (req, res) => {
     try {
         const { id } = req.params;
