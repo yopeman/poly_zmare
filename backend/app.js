@@ -26,8 +26,6 @@ app.use((req, res, next) => {
     res.header("Access-Control-Allow-Headers", "Content-Type");
     next();
 });
-app.use('/api/auth', authRoutes);
-app.use('/api/mezmurs', mezmurRoutes);
 
 mongoose.connect(process.env.MONGODB_URL)
     .catch(err => console.error('MongoDB connection error:', err));
@@ -35,6 +33,9 @@ mongoose.connect(process.env.MONGODB_URL)
 app.get('/api', (req, res) => {
     res.json('Poly zmare server is live...');
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/mezmurs', mezmurRoutes);
 
 if (process.env.NODE_ENV !== 'vercel') {
     const PORT = process.env.PORT || 7000;
