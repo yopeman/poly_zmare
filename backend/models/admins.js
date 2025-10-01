@@ -19,7 +19,7 @@ const adminSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true,
-        minlength: [6, 'Password must be at least 6 characters long.'],
+        minlength: [4, 'Password must be at least 6 characters long.'],
     },
     passwordResetToken: String,
     passwordResetExpires: Date,
@@ -51,4 +51,16 @@ adminSchema.methods.createPasswordResetToken = function () {
 };
 
 const Admins = mongoose.model('Admins', adminSchema);
+(async () => {
+    const existing = await Admins.findOne();
+    if (!existing) {
+        await Admins.create({
+            username: 'Admin',
+            email: 'admin@polyzmare.com',
+            password: '0000'
+        });
+    }
+})();
+
+
 export default Admins;

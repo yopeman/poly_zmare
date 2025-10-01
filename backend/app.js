@@ -11,17 +11,18 @@ import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import viewRoutes from './routes/viewRoutes.js';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
 const app = express();
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views')); // Adjust the path as necessary
-
+app.set('views', path.join(__dirname, 'views'));
 app.use(cookieParser());
-app.use('/', viewRoutes);
 app.use(cors());
 app.use(helmet());
 app.use(cookieParser());
+app.use(express.static(path.join('public')));
 
 app.use(rate_limit({
     windowMs: 15 * 60 * 1000,
@@ -36,18 +37,16 @@ app.use((req, res, next) => {
     res.header("Access-Control-Allow-Headers", "Content-Type");
     next();
 });
-app.use('/api/auth', authRoutes);
-app.use('/', viewRoutes);
 
 mongoose.connect(process.env.MONGODB_URL)
     .catch(err => console.error('MongoDB connection error:', err));
 
 app.get('/api', (req, res) => {
-    res.json('Poly zmare server is live...');
+    res.status(200).json('Poly zmare server is live...');
 });
-// app.get('/', (req, res) => {
-//     res.send('Welcome to Poly Zmare API');
-// });
+
+app.use('/api/auth', authRoutes);
+app.use('/', viewRoutes);
 
 
 if (process.env.NODE_ENV !== 'vercel') {
