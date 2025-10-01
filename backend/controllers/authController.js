@@ -10,45 +10,61 @@ const signToken = (admin) => {
     });
 };
 
+const createSuccessResponse = (message, data = null, statusCode = 200) => {
+    const response = {
+        success: true,
+        message: message,
+        data: data
+    };
+    if (data === null) {
+        delete response.data;
+    }
+    return response;
+};
+
+const createErrorResponse = (message, error = null, statusCode = 500) => {
+    const response = {
+        success: false,
+        message: message,
+        error: error || message,
+        data: null
+    };
+    return response;
+};
+
 export const register = async (req, res) => {
     try {
         if (!req.admin) {
-            return res.status(403).json({
-                success: false,
-                error: err.message,
-                message: 'Only authenticated admins can register new admins.'
-            });
+            return res.status(403).json(
+                createErrorResponse('Only authenticated admins can register new admins.', 'Permission denied')
+            );
         }
 
         const { username, email, password } = req.body;
         if (!username || !email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: "All fields are required."
-            });
+            return res.status(400).json(
+                createErrorResponse('All fields are required.', 'Missing required fields')
+            );
         }
 
         const existing = await Admins.findOne({ email });
-        if (existing) return res.status(400).json({
-            success: false,
-            message: "Email already in use."
-        });
+        if (existing) {
+            return res.status(400).json(
+                createErrorResponse('Email already in use.', 'Duplicate email')
+            );
+        }
 
         const newAdmin = await Admins.create({ username, email, password });
         newAdmin.password = undefined;
 
-        res.status(201).json({
-            status: 'success',
-            message: 'Admin registered successfully.',
-            data: { admin: newAdmin },
-        });
+        res.status(201).json(
+            createSuccessResponse('Admin registered successfully.', { admin: newAdmin }, 201)
+        );
     } catch (err) {
         console.error('REGISTER ERROR:', err);
-        res.status(500).json({
-            success: false,
-            message: "Server error",
-            error: err.message
-        });
+        res.status(500).json(
+            createErrorResponse('Server error during registration', err.message)
+        );
     }
 };
 
@@ -56,41 +72,50 @@ export const login = async (req, res) => {
     try {
         const { email, password } = req.body;
         if (!email || !password) {
-            return res.status(400).json({
-                success: false,
-                error: err.message,
-                message: "Email and password are required."
-            });
+            return res.status(400).json(
+                createErrorResponse('Email and password are required.', 'Missing credentials')
+            );
         }
 
         const admin = await Admins.findOne({ email }).select('+password');
-        if (!admin) return res.status(401).json({ message: 'Invalid email or password.' });
+        if (!admin) {
+            return res.status(401).json(
+                createErrorResponse('Invalid email or password.', 'Authentication failed')
+            );
+        }
 
         const isMatch = await admin.isValidPassword(password);
-        if (!isMatch) return res.status(401).json({
-            success: false,
-            message: "Invalid email or password."
-        });
+        if (!isMatch) {
+            return res.status(401).json(
+                createErrorResponse('Invalid email or password.', 'Authentication failed')
+            );
+        }
 
         const token = signToken(admin);
-        delete admin.password;
+        admin.password = undefined;
 
-        // res.cookie('token', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production' });
-
-        res.status(200).json({ status: 'success', token, admin });
+        res.status(200).json(
+            createSuccessResponse('Login successful', { token, admin })
+        );
     } catch (err) {
         console.error('LOGIN ERROR:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json(
+            createErrorResponse('Server error during login', err.message)
+        );
     }
 };
 
 export const getProfile = async (req, res) => {
     try {
         const admin = await Admins.findById(req.admin._id).select('-password -passwordResetToken -passwordResetExpires');
-        res.status(200).json({ status: 'success', admin });
+        res.status(200).json(
+            createSuccessResponse('Profile retrieved successfully', { admin })
+        );
     } catch (err) {
         console.error('GET PROFILE ERROR:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json(
+            createErrorResponse('Server error while fetching profile', err.message)
+        );
     }
 };
 
@@ -104,11 +129,11 @@ export const updateProfile = async (req, res) => {
         });
 
         const admin = await Admins.findById(req.admin._id).select('+password');
-        if (!admin) return res.status(404).json({
-            success: false,
-            meesage: 'Admin not found',
-            error: err.message
-        });
+        if (!admin) {
+            return res.status(404).json(
+                createErrorResponse('Admin not found', 'Admin not found')
+            );
+        }
 
         if (updates.username) admin.username = updates.username;
         if (updates.email) admin.email = updates.email;
@@ -117,10 +142,14 @@ export const updateProfile = async (req, res) => {
         await admin.save();
         admin.password = undefined;
 
-        res.status(200).json({ status: 'success', admin });
+        res.status(200).json(
+            createSuccessResponse('Profile updated successfully', { admin })
+        );
     } catch (err) {
         console.error('UPDATE PROFILE ERROR:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json(
+            createErrorResponse('Server error while updating profile', err.message)
+        );
     }
 };
 
@@ -128,10 +157,9 @@ export const forgotPassword = async (req, res) => {
     try {
         const admin = await Admins.findOne({ email: req.body.email });
         if (!admin) {
-            return res.status(500).json({
-                success: false,
-                message: 'This email is not registered'
-            });
+            return res.status(404).json(
+                createErrorResponse('This email is not registered', 'Email not found')
+            );
         }
 
         const resetToken = admin.createPasswordResetToken();
@@ -146,17 +174,23 @@ export const forgotPassword = async (req, res) => {
                 subject: 'Password Reset',
                 message,
             });
-            res.status(200).json({ status: 'success', message: 'Reset token sent to email!' });
+            res.status(200).json(
+                createSuccessResponse('Reset token sent to email!')
+            );
         } catch (err) {
             admin.passwordResetToken = undefined;
             admin.passwordResetExpires = undefined;
             await admin.save({ validateBeforeSave: false });
             console.error('FORGOT PASSWORD SEND EMAIL ERROR:', err);
-            res.status(500).json({ error: 'Error sending email. Try again later.' });
+            res.status(500).json(
+                createErrorResponse('Error sending email. Try again later.', err.message)
+            );
         }
     } catch (err) {
         console.error('FORGOT PASSWORD ERROR:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json(
+            createErrorResponse('Server error during password reset', err.message)
+        );
     }
 };
 
@@ -168,8 +202,17 @@ export const resetPassword = async (req, res) => {
             passwordResetExpires: { $gt: Date.now() },
         }).select('+password');
 
-        if (!admin) return res.status(400).json({ error: 'Token invalid or expired.' });
-        if (!req.body.password) return res.status(400).json({ error: 'Password is required.' });
+        if (!admin) {
+            return res.status(400).json(
+                createErrorResponse('Token invalid or expired.', 'Invalid reset token')
+            );
+        }
+
+        if (!req.body.password) {
+            return res.status(400).json(
+                createErrorResponse('Password is required.', 'Missing password')
+            );
+        }
 
         admin.password = req.body.password;
         admin.passwordResetToken = undefined;
@@ -179,45 +222,67 @@ export const resetPassword = async (req, res) => {
         const token = signToken(admin);
         admin.password = undefined;
 
-        res.cookie('token', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production' });
-        res.status(200).json({ status: 'success', token, admin });
+        res.status(200).json(
+            createSuccessResponse('Password reset successfully', { token, admin })
+        );
     } catch (err) {
         console.error('RESET PASSWORD ERROR:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json(
+            createErrorResponse('Server error during password reset', err.message)
+        );
     }
 };
 
 export const deleteAdmin = async (req, res) => {
     try {
         const { id } = req.params;
-        console.log(req.admin._id.toString());
         
         if (req.admin._id.toString() === id.toString()) {
-            return res.status(400).json({ error: 'You cannot delete your own account.' });
+            return res.status(400).json(
+                createErrorResponse('You cannot delete your own account.', 'Self deletion not allowed')
+            );
         }
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
-        return res.status(400).json({ error: "Invalid admin ID" });
+            return res.status(400).json(
+                createErrorResponse('Invalid admin ID', 'Invalid ID format')
+            );
         }
 
         const removed = await Admins.findByIdAndDelete(id);
-        if (!removed) return res.status(404).json({ error: 'Admin not found.' });
+        if (!removed) {
+            return res.status(404).json(
+                createErrorResponse('Admin not found.', 'Admin not found')
+            );
+        }
 
-        res.status(200).json({ status: 'success', message: 'Admin deleted successfully.' });
+        res.status(200).json(
+            createSuccessResponse('Admin deleted successfully.')
+        );
     } catch (err) {
         console.error('DELETE ADMIN ERROR:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json(
+            createErrorResponse('Server error while deleting admin', err.message)
+        );
     }
 };
 
 export const deleteMyAccount = async (req, res) => {
     try {
         const removed = await Admins.findByIdAndDelete(req.admin._id);
-        if (!removed) return res.status(404).json({ error: 'Admin not found.' });
+        if (!removed) {
+            return res.status(404).json(
+                createErrorResponse('Admin not found.', 'Admin not found')
+            );
+        }
 
-        res.status(200).json({ status: 'success', message: 'Admin deleted successfully.' });
+        res.status(200).json(
+            createSuccessResponse('Account deleted successfully.')
+        );
     } catch (err) {
         console.error('DELETE ADMIN ERROR:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json(
+            createErrorResponse('Server error while deleting account', err.message)
+        );
     }
 };

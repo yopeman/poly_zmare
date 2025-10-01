@@ -11,6 +11,7 @@ import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import viewRoutes from './routes/viewRoutes.js';
+import { notFoundHandler, errorHandler } from './utils/error-handlers.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,6 +48,8 @@ app.get('/api', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/', viewRoutes);
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 
 if (process.env.NODE_ENV !== 'vercel') {
