@@ -3,7 +3,7 @@ import Admins from '../models/admins.js';
 import sendEmail from '../utils/sendEmail.js';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-
+//visit correctly
 const signToken = (admin) => {
     return jwt.sign({ id: admin._id }, process.env.JWT_SECRET, {
         expiresIn: process.env.JWT_EXPIRES_IN || '1d',
