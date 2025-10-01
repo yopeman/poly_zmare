@@ -1,45 +1,54 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 
 const adminSchema = new mongoose.Schema({
     username: {
         type: String,
         required: true,
-        trim: true,   // Trim whitespace
+        trim: true,
         minlength: [3, 'Username must be at least 3 characters long.'],
         maxlength: [30, 'Username cannot exceed 30 characters.']
     },
     email: {
         type: String,
         required: true,
-        unique: true, // Ensure email is unique
-        match: [/.+\@.+\..+/, 'Please enter a valid email address.'], // Email format validation
+        unique: true,
+        match: [/.+\@.+\..+/, 'Please enter a valid email address.'],
     },
     password: {
         type: String,
         required: true,
         minlength: [6, 'Password must be at least 6 characters long.'],
-    }
-}, { timestamps: true }); // Automatically manage createdAt and updatedAt fields
+    },
+    passwordResetToken: String,
+    passwordResetExpires: Date,
+}, { timestamps: true });
 
-// Pre-save hook to hash the password
-adminSchema.pre('save', async function(next) {
-    if (!this.isModified('password')) return next(); // Only hash the password if it has been modified
-
+// 🔐 Hash password before save
+adminSchema.pre('save', async function (next) {
+    if (!this.isModified('password')) return next();
     try {
-        const salt = await bcrypt.genSalt(12); // Generate salt
-        this.password = await bcrypt.hash(this.password, salt); // Hash the password
+        const salt = await bcrypt.genSalt(12);
+        this.password = await bcrypt.hash(this.password, salt);
         next();
     } catch (error) {
-        next(error); // Pass error to the next middleware
+        next(error);
     }
 });
 
-// Method to compare password
-adminSchema.methods.isValidPassword = async function(password) {
+// Compare password
+adminSchema.methods.isValidPassword = async function (password) {
     return await bcrypt.compare(password, this.password);
 };
 
-const Admins = mongoose.model('Admins', adminSchema);
+// Generate reset token
+adminSchema.methods.createPasswordResetToken = function () {
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    this.passwordResetToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+    this.passwordResetExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+    return resetToken;
+};
 
+const Admins = mongoose.model('Admins', adminSchema);
 export default Admins;

@@ -15,7 +15,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+app.set('views', path.join(__dirname, 'views')); // Adjust the path as necessary
+
 app.use(cookieParser());
 app.use('/', viewRoutes);
 app.use(cors());
@@ -44,6 +45,10 @@ mongoose.connect(process.env.MONGODB_URL)
 app.get('/api', (req, res) => {
     res.json('Poly zmare server is live...');
 });
+// app.get('/', (req, res) => {
+//     res.send('Welcome to Poly Zmare API');
+// });
+
 
 if (process.env.NODE_ENV !== 'vercel') {
     const PORT = process.env.PORT || 7000;
