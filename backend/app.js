@@ -7,6 +7,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rate_limit from 'express-rate-limit';
 import authRoutes from './routes/authRoutes.js';
+import mezmurRoutes from './routes/mezmurRoutes.js';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -47,10 +48,10 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/mezmurs', mezmurRoutes);
 app.use('/', viewRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
-
 
 if (process.env.NODE_ENV !== 'vercel') {
     const PORT = process.env.PORT || 7000;
