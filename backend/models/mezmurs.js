@@ -25,9 +25,7 @@ const mezmursSchema = new mongoose.Schema({
         trim: true // Trim whitespace
     },
     imagePublicKey: {
-        type: String,
-        required: true,
-        unique: true, // Ensure imagePublicKey is unique
+        type: String
     },
     audioUrl: {
         type: String,

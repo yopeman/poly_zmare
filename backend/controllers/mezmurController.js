@@ -1,323 +1,235 @@
-import Mezmurs from '../models/mezmurs.js';
+import Mezmurs from "../models/mezmurs.js";
+import cloudinary from "../config/cloudinery.js";
+import streamifier from "streamifier";
 
-const sendResponse = (res, success, message, data = null, error = null, statusCode = 200) => {
-    const response = {
-        success,
-        message,
-        data,
-        ...(error && { error })
-    };
-    return res.status(statusCode).json(response);
+const uploadToCloudinary = (fileBuffer, folder, resourceType = "auto") => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder, resource_type: resourceType },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      }
+    );
+    streamifier.createReadStream(fileBuffer).pipe(stream);
+  });
 };
 
 export const createMezmur = async (req, res) => {
-    try {
-        const { title, zemary, poemType, poemContent, imagePublicKey, audioUrl, audioPublicKey } = req.body;
+  try {
+    const { title, zemary, poemType, poemContent } = req.body;
 
-        
-        const existingMezmur = await Mezmurs.findOne({
-            $or: [
-                { imagePublicKey },
-                { audioPublicKey }
-            ]
-        });
-
-        if (existingMezmur) {
-            return sendResponse(
-                res, 
-                false, 
-                "A mezmur with this image or audio public key already exists", 
-                null, 
-                "Duplicate public key", 
-                400
-            );
-        }
-
-        const newMezmur = new Mezmurs({
-            title,
-            zemary,
-            poemType,
-            poemContent,
-            imagePublicKey,
-            audioUrl,
-            audioPublicKey
-        });
-
-        const savedMezmur = await newMezmur.save();
-
-        return sendResponse(
-            res,
-            true,
-            "Mezmur created successfully",
-            savedMezmur,
-            null,
-            201
-        );
-
-    } catch (error) {
-        console.error("Create mezmur error:", error);
-        
-        if (error.name === 'ValidationError') {
-            const errorMessages = Object.values(error.errors).map(err => err.message).join(', ');
-            return sendResponse(
-                res,
-                false,
-                errorMessages,
-                null,
-                "Validation failed",
-                400
-            );
-        }
-
-        return sendResponse(
-            res,
-            false,
-            "Failed to create mezmur",
-            null,
-            "Internal server error",
-            500
-        );
+    // Basic validation
+    if (!title || !zemary || !poemType) {
+      return res.status(400).json({
+        success: false,
+        error: "ValidationError",
+        message: "title, zemary, and poemType are required",
+        data: null,
+      });
     }
+
+    // Poem-specific validation
+    if (poemType === "markdown" && !poemContent) {
+      return res.status(400).json({
+        success: false,
+        error: "ValidationError",
+        message: "poemContent is required when poemType is 'markdown'",
+        data: null,
+      });
+    }
+
+    if (poemType === "image" && !req.files?.image) {
+      return res.status(400).json({
+        success: false,
+        error: "ValidationError",
+        message: "Image is required when poemType is 'image'",
+        data: null,
+      });
+    }
+
+    let imagePublicKey = null;
+    if (req.files?.image && poemType === "image") {
+      const uploadRes = await uploadToCloudinary(req.files.image[0].buffer, "mezmur/images");
+      imagePublicKey = uploadRes.public_id;
+
+      if (!poemContent) {
+        req.body.poemContent = uploadRes.secure_url;
+      }
+    }
+
+    let audioPublicKey = null;
+    let audioUrl = null;
+    if (req.files?.audio) {
+      const uploadRes = await uploadToCloudinary(req.files.audio[0].buffer, "mezmur/audio", "auto");
+      audioPublicKey = uploadRes.public_id;
+      audioUrl = uploadRes.secure_url;
+    }
+
+    const mezmur = await Mezmurs.create({
+      title,
+      zemary,
+      poemType,
+      poemContent: req.body.poemContent,
+      imagePublicKey,
+      audioPublicKey,
+      audioUrl,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Mezmur created successfully",
+      data: mezmur,
+    });
+  } catch (error) {
+    console.error("Error creating mezmur:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Failed to create mezmur",
+      data: null,
+    });
+  }
 };
 
 export const updateMezmur = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const updateData = { ...req.body };
+  try {
+    const { id } = req.params;
+    const updateData = { ...req.body };
 
-       
-        delete updateData.searchCount;
+    if (req.files?.image) {
+      const uploadRes = await uploadToCloudinary(req.files.image[0].buffer, "mezmur/images");
+      updateData.imagePublicKey = uploadRes.public_id;
 
-        const updatedMezmur = await Mezmurs.findByIdAndUpdate(
-            id,
-            updateData,
-            { 
-                new: true,
-                runValidators: true
-            }
-        );
-
-        if (!updatedMezmur) {
-            return sendResponse(
-                res,
-                false,
-                "The requested mezmur was not found",
-                null,
-                "Mezmur not found",
-                404
-            );
-        }
-
-        return sendResponse(
-            res,
-            true,
-            "Mezmur updated successfully",
-            updatedMezmur
-        );
-
-    } catch (error) {
-        console.error("Update mezmur error:", error);
-        
-        if (error.name === 'ValidationError') {
-            const errorMessages = Object.values(error.errors).map(err => err.message).join(', ');
-            return sendResponse(
-                res,
-                false,
-                errorMessages,
-                null,
-                "Validation failed",
-                400
-            );
-        }
-
-        if (error.name === 'CastError') {
-            return sendResponse(
-                res,
-                false,
-                "Please provide a valid mezmur ID",
-                null,
-                "Invalid ID format",
-                400
-            );
-        }
-
-        return sendResponse(
-            res,
-            false,
-            "Failed to update mezmur",
-            null,
-            "Internal server error",
-            500
-        );
+      if (!updateData.poemContent) {
+        updateData.poemContent = uploadRes.secure_url;
+      }
     }
-};
 
+    if (req.files?.audio) {
+      const uploadRes = await uploadToCloudinary(req.files.audio[0].buffer, "mezmur/audio", "auto");
+      updateData.audioPublicKey = uploadRes.public_id;
+      updateData.audioUrl = uploadRes.secure_url;
+    }
+
+    const mezmur = await Mezmurs.findByIdAndUpdate(id, updateData, { new: true });
+
+    if (!mezmur) {
+      return res.status(404).json({
+        success: false,
+        error: "NotFound",
+        message: "Mezmur not found",
+        data: null,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Mezmur updated successfully",
+      data: mezmur,
+    });
+  } catch (error) {
+    console.error("Error updating mezmur:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Failed to update mezmur",
+      data: null,
+    });
+  }
+};
 
 export const deleteMezmur = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
+    const mezmur = await Mezmurs.findByIdAndDelete(id);
 
-        const deletedMezmur = await Mezmurs.findByIdAndDelete(id);
-
-        if (!deletedMezmur) {
-            return sendResponse(
-                res,
-                false,
-                "The requested mezmur was not found",
-                null,
-                "Mezmur not found",
-                404
-            );
-        }
-
-        return sendResponse(
-            res,
-            true,
-            "Mezmur deleted successfully",
-            { id: deletedMezmur._id }
-        );
-
-    } catch (error) {
-        console.error("Delete mezmur error:", error);
-        
-        if (error.name === 'CastError') {
-            return sendResponse(
-                res,
-                false,
-                "Please provide a valid mezmur ID",
-                null,
-                "Invalid ID format",
-                400
-            );
-        }
-
-        return sendResponse(
-            res,
-            false,
-            "Failed to delete mezmur",
-            null,
-            "Internal server error",
-            500
-        );
+    if (!mezmur) {
+      return res.status(404).json({
+        success: false,
+        error: "NotFound",
+        message: "Mezmur not found",
+        data: null,
+      });
     }
-};
 
-export const searchMezmurs = async (req, res) => {
-    try {
-        const { query = '', limit = 25, page = 1 } = req.query;
-        
-        const limitNum = parseInt(limit);
-        const pageNum = parseInt(page);
-        const offset = (pageNum - 1) * limitNum;
-
-
-        let filter = {};
-        if (query && query.trim() !== '') {
-            filter = {
-                $or: [
-                    { title: { $regex: query, $options: 'i' } },
-                    { zemary: { $regex: query, $options: 'i' } },
-                    { poemContent: { $regex: query, $options: 'i' } }
-                ]
-            };
-        }
-
-        const [mezmurs, totalCount] = await Promise.all([
-            Mezmurs.find(filter)
-                .select('-__v')
-                .sort({ searchCount: -1, title: 1 })
-                .skip(offset)
-                .limit(limitNum),
-            Mezmurs.countDocuments(filter)
-        ]);
-
-       
-        if (query && query.trim() !== '' && mezmurs.length > 0) {
-            const mezmurIds = mezmurs.map(mezmur => mezmur._id);
-            await Mezmurs.updateMany(
-                { _id: { $in: mezmurIds } },
-                { $inc: { searchCount: 1 } }
-            );
-        }
-
-        const totalPages = Math.ceil(totalCount / limitNum);
-
-        return sendResponse(
-            res,
-            true,
-            `Found ${mezmurs.length} mezmurs`,
-            {
-                mezmurs,
-                pagination: {
-                    currentPage: pageNum,
-                    totalPages,
-                    totalCount,
-                    hasNext: pageNum < totalPages,
-                    hasPrev: pageNum > 1,
-                    limit: limitNum
-                }
-            }
-        );
-
-    } catch (error) {
-        console.error("Search mezmurs error:", error);
-        
-        return sendResponse(
-            res,
-            false,
-            "Failed to search mezmurs",
-            null,
-            "Internal server error",
-            500
-        );
-    }
+    return res.status(200).json({
+      success: true,
+      message: "Mezmur deleted successfully",
+      data: mezmur,
+    });
+  } catch (error) {
+    console.error("Error deleting mezmur:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Failed to delete mezmur",
+      data: null,
+    });
+  }
 };
 
 export const getMezmurById = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
+    const mezmur = await Mezmurs.findByIdAndUpdate(id, { $inc: { searchCount: 1 } }, { new: true });
 
-        const mezmur = await Mezmurs.findById(id).select('-__v');
-
-        if (!mezmur) {
-            return sendResponse(
-                res,
-                false,
-                "The requested mezmur was not found",
-                null,
-                "Mezmur not found",
-                404
-            );
-        }
-
-        return sendResponse(
-            res,
-            true,
-            "Mezmur retrieved successfully",
-            mezmur
-        );
-
-    } catch (error) {
-        console.error("Get mezmur by ID error:", error);
-        
-        if (error.name === 'CastError') {
-            return sendResponse(
-                res,
-                false,
-                "Please provide a valid mezmur ID",
-                null,
-                "Invalid ID format",
-                400
-            );
-        }
-
-        return sendResponse(
-            res,
-            false,
-            "Failed to retrieve mezmur",
-            null,
-            "Internal server error",
-            500
-        );
+    if (!mezmur) {
+      return res.status(404).json({
+        success: false,
+        error: "NotFound",
+        message: "Mezmur not found",
+        data: null,
+      });
     }
+
+    return res.status(200).json({
+      success: true,
+      message: "Mezmur fetched successfully",
+      data: mezmur,
+    });
+  } catch (error) {
+    console.error("Error fetching mezmur:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Failed to fetch mezmur",
+      data: null,
+    });
+  }
+};
+
+export const searchMezmurs = async (req, res) => {
+  try {
+    let { query = "", limit = 10, page = 1 } = req.query;
+    limit = parseInt(limit);
+    page = parseInt(page);
+    const offset = (page - 1) * limit;
+
+    const searchQuery = query
+      ? {
+          $or: [
+            { title: new RegExp(query, "i") },
+            { zemary: new RegExp(query, "i") },
+            { poemContent: new RegExp(query, "i") },
+          ],
+        }
+      : {};
+
+    const mezmurs = await Mezmurs.find(searchQuery).skip(offset).limit(limit);
+
+    return res.status(200).json({
+      success: true,
+      message: "Mezmurs fetched successfully",
+      data: mezmurs,
+    });
+  } catch (error) {
+    console.error("Error searching mezmurs:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Failed to fetch mezmurs",
+      data: null,
+    });
+  }
 };
