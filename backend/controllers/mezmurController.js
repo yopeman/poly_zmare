@@ -2,10 +2,10 @@ import Mezmurs from "../models/mezmurs.js";
 import cloudinary from "../config/cloudinery.js";
 import streamifier from "streamifier";
 
-const uploadToCloudinary = (fileBuffer, folder, resourceType = "auto") => {
+const uploadToCloudinary = (fileBuffer, options) => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: resourceType },
+      options, // Now accepts a full options object
       (error, result) => {
         if (error) return reject(error);
         resolve(result);
@@ -17,7 +17,9 @@ const uploadToCloudinary = (fileBuffer, folder, resourceType = "auto") => {
 
 export const createMezmur = async (req, res) => {
   try {
-    const { title, zemary, poemType, poemContent } = req.body;
+    const { title, zemary, poemContent } = req.body;
+
+    let poemType = req.files?.image ? 'image' : 'markdown';
 
     // Basic validation
     if (!title || !zemary || !poemType) {
@@ -97,24 +99,9 @@ export const updateMezmur = async (req, res) => {
     const { id } = req.params;
     const updateData = { ...req.body };
 
-    if (req.files?.image) {
-      const uploadRes = await uploadToCloudinary(req.files.image[0].buffer, "mezmur/images");
-      updateData.imagePublicKey = uploadRes.public_id;
-
-      if (!updateData.poemContent) {
-        updateData.poemContent = uploadRes.secure_url;
-      }
-    }
-
-    if (req.files?.audio) {
-      const uploadRes = await uploadToCloudinary(req.files.audio[0].buffer, "mezmur/audio", "auto");
-      updateData.audioPublicKey = uploadRes.public_id;
-      updateData.audioUrl = uploadRes.secure_url;
-    }
-
-    const mezmur = await Mezmurs.findByIdAndUpdate(id, updateData, { new: true });
-
-    if (!mezmur) {
+    // 1. Fetch the existing Mezmur first
+    const existingMezmur = await Mezmurs.findById(id);
+    if (!existingMezmur) {
       return res.status(404).json({
         success: false,
         error: "NotFound",
@@ -123,10 +110,67 @@ export const updateMezmur = async (req, res) => {
       });
     }
 
+    // 2. Handle Image Upload/Replacement
+    if (req.files?.image) {
+      // Use the existing public_id to overwrite, or a new one if switching from markdown
+      const targetPublicId = existingMezmur.imagePublicKey || `mezmur/images/${existingMezmur._id}`;
+
+      const uploadOptions = {
+        folder: "mezmur/images",
+        public_id: targetPublicId, // This is the key to overwriting
+        invalidate: true, // Clears the CDN cache
+        overwrite: true
+      };
+
+      const uploadRes = await uploadToCloudinary(req.files.image[0].buffer, uploadOptions);
+      updateData.imagePublicKey = uploadRes.public_id;
+
+      // If this was a markdown-type poem, now it's an image-type
+      if (existingMezmur.poemType === 'markdown' || !updateData.poemContent) {
+        updateData.poemContent = uploadRes.secure_url;
+      }
+      updateData.poemType = 'image'; // Set type to image
+
+      // If the user is switching FROM markdown TO image, delete the old image if it existed
+      if (existingMezmur.poemType === 'image' && existingMezmur.imagePublicKey) {
+        // The new upload will have overwritten the file, so no need to delete
+      }
+    }
+
+    // 3. Handle Audio Upload/Replacement (similar logic)
+    if (req.files?.audio) {
+      const targetPublicId = existingMezmur.audioPublicKey || `mezmur/audio/${existingMezmur._id}`;
+      
+      const uploadOptions = {
+        folder: "mezmur/audio",
+        resource_type: "auto",
+        public_id: targetPublicId,
+        invalidate: true,
+        overwrite: true
+      };
+
+      const uploadRes = await uploadToCloudinary(req.files.audio[0].buffer, uploadOptions);
+      updateData.audioPublicKey = uploadRes.public_id;
+      updateData.audioUrl = uploadRes.secure_url;
+    }
+
+    // 4. Handle switching FROM image TO markdown
+    if (updateData.poemType === 'markdown' && existingMezmur.poemType === 'image') {
+      // User is switching away from an image to markdown text
+      if (existingMezmur.imagePublicKey) {
+        // Optionally delete the image from Cloudinary
+        await cloudinary.uploader.destroy(existingMezmur.imagePublicKey, { invalidate: true });
+        updateData.imagePublicKey = null; // Remove the public key from the database
+      }
+    }
+
+    // 5. Update the document in the database
+    const updatedMezmur = await Mezmurs.findByIdAndUpdate(id, updateData, { new: true });
+
     return res.status(200).json({
       success: true,
       message: "Mezmur updated successfully",
-      data: mezmur,
+      data: updatedMezmur,
     });
   } catch (error) {
     console.error("Error updating mezmur:", error);
@@ -142,8 +186,9 @@ export const updateMezmur = async (req, res) => {
 export const deleteMezmur = async (req, res) => {
   try {
     const { id } = req.params;
-    const mezmur = await Mezmurs.findByIdAndDelete(id);
-
+    
+    // 1. Find the mezmur first to get the Cloudinary public_ids
+    const mezmur = await Mezmurs.findById(id);
     if (!mezmur) {
       return res.status(404).json({
         success: false,
@@ -153,10 +198,26 @@ export const deleteMezmur = async (req, res) => {
       });
     }
 
+    // 2. Delete associated files from Cloudinary
+    const deletionPromises = [];
+    if (mezmur.imagePublicKey) {
+      deletionPromises.push(cloudinary.uploader.destroy(mezmur.imagePublicKey, { invalidate: true }));
+    }
+    if (mezmur.audioPublicKey) {
+      // For audio/video, you must specify the resource_type
+      deletionPromises.push(cloudinary.uploader.destroy(mezmur.audioPublicKey, { resource_type: "video", invalidate: true }));
+    }
+
+    // Wait for all files to be deleted from Cloudinary
+    await Promise.all(deletionPromises);
+
+    // 3. Delete the document from MongoDB
+    await Mezmurs.findByIdAndDelete(id);
+
     return res.status(200).json({
       success: true,
-      message: "Mezmur deleted successfully",
-      data: mezmur,
+      message: "Mezmur and associated files deleted successfully",
+      data: mezmur, // Sending back the deleted document data
     });
   } catch (error) {
     console.error("Error deleting mezmur:", error);
