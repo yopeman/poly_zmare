@@ -5,6 +5,5 @@ export default async (req, res) => {
     res.status(200).end();
     return;
   }
-  
   return app(req, res);
 };
