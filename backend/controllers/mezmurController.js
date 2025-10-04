@@ -1,6 +1,7 @@
 import Mezmurs from "../models/mezmurs.js";
 import cloudinary from "../config/cloudinery.js";
 import streamifier from "streamifier";
+import mongoose from "mongoose";
 
 const uploadToCloudinary = (fileBuffer, options) => {
   return new Promise((resolve, reject) => {
@@ -286,6 +287,37 @@ export const searchMezmurs = async (req, res) => {
     });
   } catch (error) {
     console.error("Error searching mezmurs:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Failed to fetch mezmurs",
+      data: null,
+    });
+  }
+};
+
+export const getSavedMezmurs = async (req, res) => {
+  try {
+    const { ids } = req.query;
+
+    if (typeof ids !== 'string' || !ids) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or empty ID string provided",
+        data: null,
+      });
+    }
+
+    const idArray = ids.split(',').map(id => id.trim()).filter(id => mongoose.Types.ObjectId.isValid(id));
+    const mezmurs = await Mezmurs.find({ _id: { $in: idArray } });
+
+    return res.status(200).json({
+      success: true,
+      message: "Mezmurs fetched successfully",
+      data: mezmurs,
+    });
+  } catch (error) {
+    console.error("Error fetching mezmurs by IDs:", error);
     return res.status(500).json({
       success: false,
       error: error.message,
