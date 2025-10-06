@@ -5,7 +5,7 @@ import Options from '@/components/options'
 
 export default function _layout() {
   return (
-    <Tabs>
+    <Tabs screenOptions={{headerShown: false}}>
         <Tabs.Screen name='index' options={({navigation}) => ({
           headerRight: () => (
             <>

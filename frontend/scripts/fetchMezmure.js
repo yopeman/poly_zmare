@@ -1,6 +1,6 @@
 import { unprotectedApi } from "./api"
 
-export const searchMezmur = async ({query = '', limit = '', page = '', setLoading=(val)=>{}, setError=(val)=>{}}) => {
+export const searchMezmur = async ({query = '', limit = 10, page = 1, setLoading=(val)=>{}, setError=(val)=>{}}) => {
     try {
         setLoading(true);
         const response = await unprotectedApi.get(`/api/mezmurs?query=${query}&limit=${limit}&page=${page}`);

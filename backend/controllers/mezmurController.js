@@ -278,7 +278,16 @@ export const searchMezmurs = async (req, res) => {
         }
       : {};
 
-    const mezmurs = await Mezmurs.find(searchQuery).skip(offset).limit(limit);
+    const mezmurs = await Mezmurs.find(searchQuery) /*.sort({searchCount: -1, updatedAt: -1}) */ .skip(offset).limit(limit);
+    if (!mezmurs.length) {
+      return res.status(404).json({
+        success: false,
+        error: "NotFound",
+        message: "Mezmurs not found",
+        data: null,
+      });
+    }
+    
 
     return res.status(200).json({
       success: true,
