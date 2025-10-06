@@ -210,17 +210,23 @@ export const searchMezmurs = async (req, res) => {
     page = parseInt(page);
     const offset = (page - 1) * limit;
 
-    const searchQuery = query
-      ? {
-          $or: [
-            { title: new RegExp(query, "i") },
-            { zemary: new RegExp(query, "i") },
-            { poemContent: new RegExp(query, "i") },
-          ],
-        }
-      : {};
+    const searchQuery = query ? {
+        $or: [
+          { title: new RegExp(query, "i") },
+          { zemary: new RegExp(query, "i") },
+          { poemContent: new RegExp(query, "i") },
+        ],
+      } : {};
 
-    const mezmurs = await Mezmurs.find(searchQuery).skip(offset).limit(limit);
+    const mezmurs = await Mezmurs.find(searchQuery) /*.sort({searchCount: -1, updatedAt: -1}) */ .skip(offset).limit(limit);
+    if (!mezmurs.length) {
+      return res.status(404).json({
+        success: false,
+        error: "NotFound",
+        message: "Mezmurs not found",
+        data: null,
+      });
+    }
     await Mezmurs.updateMany(searchQuery, { $inc: { searchCount: 1 } });
 
     return res.status(200).json({

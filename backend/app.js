@@ -8,11 +8,11 @@ import helmet from 'helmet';
 import rate_limit from 'express-rate-limit';
 import authRoutes from './routes/authRoutes.js';
 import mezmurRoutes from './routes/mezmurRoutes.js';
-import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import viewRoutes from './routes/viewRoutes.js';
 import { notFoundHandler, errorHandler } from './utils/error-handlers.js';
+import request_parser from './utils/request_parser.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,19 +20,19 @@ const __dirname = path.dirname(__filename);
 const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-app.use(cookieParser());
 app.use(cors());
 app.use(helmet());
-app.use(cookieParser());
 app.use(express.static(path.join('public')));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(request_parser);
 
 app.use(rate_limit({
     windowMs: 15 * 60 * 1000,
     max: 100,
     message: 'Too many requests, please try again later.'
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+
 app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "*");
     res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
