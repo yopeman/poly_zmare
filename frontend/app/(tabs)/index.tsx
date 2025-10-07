@@ -183,7 +183,7 @@ export default function HomeScreen() {
     );
   }
 
-  if (error && mezmurs.length === 0) {
+  if (error && error.status !== 404 && mezmurs.length === 0) {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorText}>Error loading content</Text>

@@ -10,6 +10,9 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import MenuOptions from './menuOptions';
+import LikeButton from '@/components/likeButton';
+import DownloadButton from '@/components/downloadButton';
+import SavedToPublicFolderButton from '@/components/savedToPublicFolderButton';
 
 const { height, width } = Dimensions.get('window');
 
@@ -79,20 +82,11 @@ export default function MezmurDisplay({ item, toggleSound = () => {}, isPlaying 
         <View style={styles.sideBar}>
 
           {/* Like Button */}
-          <TouchableOpacity style={styles.actionButton}
-            onPress={() => console.log('Like:', item._id)}
-          >
-            <MaterialIcons name="favorite" size={32} color="#fff" />
-            <Text style={styles.actionText}>Like</Text>
-          </TouchableOpacity>
-
+          <LikeButton item={item} />
           {/* Download Button */}
-          <TouchableOpacity style={styles.actionButton}
-            onPress={() => console.log('Download:', item._id)}
-          >
-            <MaterialIcons name="download" size={32} color="#fff" />
-            <Text style={styles.actionText}>Download</Text>
-          </TouchableOpacity>
+          <DownloadButton item={item} />
+          {/* Saved To Public Folder Button */}
+          <SavedToPublicFolderButton item={item} />
 
         </View>
 
