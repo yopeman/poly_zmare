@@ -1,4 +1,4 @@
-import React from 'react'
+import * as React from 'react'
 import { Link, Tabs } from 'expo-router'
 import { Button } from 'react-native'
 import Options from '@/components/options'
