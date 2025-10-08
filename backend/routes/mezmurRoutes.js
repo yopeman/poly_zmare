@@ -4,16 +4,17 @@ import {
   updateMezmur,
   deleteMezmur,
   getMezmurById,
-  searchMezmurs
+  searchMezmurs,
+  getSavedMezmurs
 } from "../controllers/mezmurController.js";
-// import { protect } from "../middlewares/authMiddleware.js";
+import protect from '../middleware/authMiddleware.js';
 import uploader from "../utils/uploader.js"; 
 
 const router = express.Router();
 
 router.post(
   "/",
-  // protect,
+  protect,
   uploader.fields([
     { name: "image", maxCount: 1 },
     { name: "audio", maxCount: 1 }
@@ -23,7 +24,7 @@ router.post(
 
 router.put(
   "/:id",
-  // protect,
+  protect,
   uploader.fields([
     { name: "image", maxCount: 1 },
     { name: "audio", maxCount: 1 }
@@ -32,10 +33,11 @@ router.put(
 );
 
 router.delete("/:id",
-  //  protect,
+   protect,
    deleteMezmur);
 
 router.get("/", searchMezmurs);
+router.get("/saved", getSavedMezmurs);
 router.get("/:id", getMezmurById);
 
 export default router;

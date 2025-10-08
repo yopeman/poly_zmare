@@ -3,9 +3,10 @@
   "compilerOptions": {
     "jsx": "react",
     "strict": true,
+    "baseUrl": ".",
     "paths": {
       "@/*": [
-        "./*"
+        "*"
       ]
     }
   },
@@ -14,5 +15,5 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
-  ]
+, "components/options.jsx", "scripts/fetchMezmure.js", "scripts/api.js", "app/(tabs)/index.tsx"  ]
 }
