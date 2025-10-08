@@ -250,7 +250,7 @@ export const getSavedMezmurs = async (req, res) => {
     const { ids } = req.query;
 
     if (typeof ids !== 'string' || !ids) {
-      return res.status(400).json({
+      return res.status(404).json({
         success: false,
         message: "Invalid or empty ID string provided",
         data: null,
