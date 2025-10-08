@@ -19,6 +19,7 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.2",
     "ejs": "^3.1.10",
+    "expo-router": "^6.0.10",
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",
     "helmet": "^8.1.0",
@@ -29,6 +30,8 @@
     "multer-storage-cloudinary": "^4.0.0",
     "nodemailer": "^7.0.6",
     "nodemon": "^3.1.10",
+    "react": "^19.2.0",
+    "react-native": "^0.81.4",
     "streamifier": "^0.1.1",
     "uploader": "^3.48.3"
   }

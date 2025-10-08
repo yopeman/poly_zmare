@@ -81,6 +81,12 @@ export default function RootLayout() {
             headerBackTitle: 'Back',
           }} 
         />
+        <Stack.Screen
+          name="detail"
+          options={{
+            title: "Mezmur Detail",
+            headerBackTitle: 'Back',
+          }} />
       </Stack>
     </>
   );
