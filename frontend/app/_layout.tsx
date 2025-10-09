@@ -12,7 +12,7 @@ export default function RootLayout() {
       />
       <Stack
         screenOptions={{
-          headerShown: false,
+          // headerShown: false,
           headerStyle: {
             backgroundColor: '#000000',
           },
@@ -50,7 +50,6 @@ export default function RootLayout() {
           options={{
             title: 'Login',
             headerBackTitle: 'Back',
-            presentation: 'modal',
           }} 
         />
         <Stack.Screen 

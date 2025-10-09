@@ -1,14 +1,95 @@
+import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams } from "expo-router";
-import React from "react";
-import { View, Text, Image, StyleSheet, ScrollView, Dimensions } from "react-native";
-import Markdown from "react-native-markdown-display";
+import MezmurDisplay from '@/components/mezmurDisplay';
+import {
+  StyleSheet, 
+  Text, 
+  View,
+  Alert,
+} from 'react-native';
+import { Audio } from 'expo-av';
 
-const { width } = Dimensions.get("window");
 
 export default function DetailScreen() {
+  const [currentAudio, setCurrentAudio] = useState<Audio.Sound | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
   const { mezmur } = useLocalSearchParams();
   const item = mezmur ? JSON.parse(mezmur as string) : null;
 
+
+    const playSound = async () => {
+      try {
+        // Stop current audio
+        if (currentAudio) {
+          await currentAudio.stopAsync();
+          await currentAudio.unloadAsync();
+          setCurrentAudio(null);
+        }
+  
+        const { sound } = await Audio.Sound.createAsync(
+          { uri: item.audioUrl },
+          { shouldPlay: true }
+        );
+        
+        sound.setOnPlaybackStatusUpdate((status: any) => {
+          if (status.didJustFinish) {
+            setIsPlaying(false);
+          }
+        });
+  
+        setCurrentAudio(sound);
+        setIsPlaying(true);
+      } catch (err) {
+        console.error('Error while playing sound:', err);
+        Alert.alert('Playback Error', 'Unable to play the audio. Please try again.');
+      }
+    };
+  
+    const stopSound = async () => {
+      if (currentAudio) {
+        await currentAudio.stopAsync();
+        await currentAudio.unloadAsync();
+        setCurrentAudio(null);
+        setIsPlaying(false);
+      }
+    };
+  
+    const toggleSound = async () => {      
+      try {
+        if (!currentAudio) {
+          await playSound();
+          return;
+        }
+  
+        const status = await currentAudio.getStatusAsync();
+        if (status.isLoaded) {
+          if (status.isPlaying) {
+            await currentAudio.pauseAsync();
+            setIsPlaying(false);
+          } else {
+            await currentAudio.playAsync();
+            setIsPlaying(true);
+          }
+        }
+      } catch (err) {
+        console.error('Audio toggle error:', err);
+        Alert.alert('Playback Error', 'Unable to toggle audio playback. Please try again.');
+      }
+    };
+  
+    // Play sound when index changes
+    useEffect(() => { playSound() }, []);
+  
+    // Cleanup audio
+    useEffect(() => {
+      return () => {
+        if (currentAudio) {
+          currentAudio.unloadAsync();
+        }
+      };
+    }, []);
+  
   if (!item) {
     return (
       <View style={styles.container}>
@@ -18,35 +99,23 @@ export default function DetailScreen() {
   }
 
   return (
-    <ScrollView style={styles.container}>
-      {/* Handle image type */}
-      {item.poemType === "image" && item.poemContent && (
-        <Image
-          source={{ uri: item.poemContent }}
-          style={styles.image}
-          resizeMode="contain" // ensures full image is visible
-        />
-      )}
-
-      {/* Handle markdown type */}
-      {item.poemType === "markdown" && item.poemContent && (
-        <Markdown style={{ body: { fontSize: 16 } }}>{item.poemContent}</Markdown>
-      )}
-
-      {/* Fallback if no content */}
-      {!item.poemContent && <Text style={styles.noContent}>No content available</Text>}
-
-      <Text style={styles.title}>{item.title}</Text>
-      {item.zemary && <Text style={styles.zemary}>by {item.zemary}</Text>}
-    </ScrollView>
+    <MezmurDisplay 
+      item={item} 
+      toggleSound={toggleSound}
+      isPlaying={isPlaying}
+    />
   );
 }
 
+
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: "#fff" },
-  image: { width: width - 32, height: 300, borderRadius: 8, marginBottom: 12 },
-  title: { fontSize: 24, fontWeight: "bold", marginBottom: 8 },
-  zemary: { fontSize: 14, color: "#555", marginBottom: 16 },
-  noContent: { color: "#000", fontSize: 16, textAlign: "center", marginVertical: 12 },
-  errorText: { color: "red", textAlign: "center", marginTop: 20 },
+  container: { 
+    flex: 1, 
+    backgroundColor: '#000' 
+  },
+  errorText: {
+    color: '#ff4444',
+    fontSize: 18,
+    marginBottom: 10
+  },
 });

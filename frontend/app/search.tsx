@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   View,
   TextInput,
@@ -11,14 +11,16 @@ import {
   Animated,
   Image,
   Dimensions,
+  Keyboard,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Markdown from "react-native-markdown-display";
 import { useRouter } from "expo-router";
+import { searchMezmur } from "@/scripts/fetchMezmure";
 
 const { width } = Dimensions.get("window");
-const ITEM_WIDTH = (width - 48) / 2; // 2 columns grid
+const ITEM_WIDTH = (width - 48) / 2; // 2-column grid
 
 type SearchResult = {
   id: string;
@@ -36,49 +38,58 @@ const SearchScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [isFocused, setIsFocused] = useState(false);
-  const [allData, setAllData] = useState<SearchResult[]>([]);
+
   const borderAnim = useRef(new Animated.Value(0)).current;
+  const debounceTimer = useRef<NodeJS.Timeout | null>(null);
 
-  const BASE_URL = "http://127.0.0.1:7000/api/mezmurs";
-
+  /* ----------------------------- Load history ----------------------------- */
   useEffect(() => {
-    loadHistory();
-    fetchAllData();
+    (async () => {
+      try {
+        const stored = await AsyncStorage.getItem("searchHistory");
+        if (stored) setHistory(JSON.parse(stored));
+      } catch (err) {
+        console.error("Failed to load history:", err);
+      }
+    })();
   }, []);
 
+  /* -------------------------- Input focus animation ----------------------- */
   useEffect(() => {
     Animated.timing(borderAnim, {
       toValue: isFocused ? 1 : 0,
-      duration: 200,
+      duration: 180,
       useNativeDriver: false,
     }).start();
   }, [isFocused]);
 
+  /* --------------------------- Debounced search --------------------------- */
   useEffect(() => {
-    if (query.trim() === "") {
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+
+    if (!query.trim()) {
       setResults([]);
       setError("");
-    } else {
-      filterResults(query);
+      return;
     }
+
+    debounceTimer.current = setTimeout(() => {
+      performSearch(query);
+    }, 500);
+
+    return () => {
+      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    };
   }, [query]);
 
-  const loadHistory = async () => {
+  /* --------------------------- Save to history ---------------------------- */
+  const saveHistory = async (term: string) => {
+    const updated = [term, ...history.filter((q) => q !== term)].slice(0, 10);
+    setHistory(updated);
     try {
-      const stored = await AsyncStorage.getItem("searchHistory");
-      if (stored) setHistory(JSON.parse(stored));
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const saveHistory = async (newQuery: string) => {
-    try {
-      const updated = [newQuery, ...history.filter((q) => q !== newQuery)];
-      setHistory(updated);
       await AsyncStorage.setItem("searchHistory", JSON.stringify(updated));
     } catch (err) {
-      console.error(err);
+      console.error("Failed to save history:", err);
     }
   };
 
@@ -88,77 +99,77 @@ const SearchScreen: React.FC = () => {
     await AsyncStorage.setItem("searchHistory", JSON.stringify(updated));
   };
 
-  const fetchAllData = async () => {
+  /* ------------------------------ Search API ------------------------------ */
+  const performSearch = async (searchTerm: string) => {
     setLoading(true);
+    setError("");
+
     try {
-      const response = await fetch(BASE_URL);
-      const data = await response.json();
-      if (data.success && Array.isArray(data.data)) setAllData(data.data);
+      const res = await searchMezmur({ query: searchTerm, setLoading, limit: 100 });
+      const data = res?.data ?? [];
+
+      if (data.length) {
+        setResults(data);
+        saveHistory(searchTerm);
+      } else {
+        setResults([]);
+        setError("No related poems found.");
+      }
     } catch (err) {
       console.error(err);
+      setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const filterResults = (searchQuery: string) => {
-    const q = searchQuery.toLowerCase().trim();
-    const filtered = allData.filter(
-      (item) =>
-        item.title?.toLowerCase().includes(q) ||
-        item.zemary?.toLowerCase().includes(q)
-    );
-    if (filtered.length > 0) {
-      setResults(filtered);
-      setError("");
-      saveHistory(searchQuery);
-    } else {
-      setResults([]);
-      setError("No related poems found.");
-    }
-  };
-
+  /* ----------------------------- UI Functions ----------------------------- */
   const handleSearch = () => {
     if (!query.trim()) {
       Alert.alert("Empty Search", "Please type something to search.");
-    } else {
-      filterResults(query);
+      return;
     }
+    Keyboard.dismiss();
+    performSearch(query);
   };
 
   const borderColor = borderAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ["#ccc", "#ab8bff"],
+    outputRange: ["#ddd", "#ab8bff"],
   });
 
-  const renderResultItem = ({ item }: { item: SearchResult }) => (
-    <TouchableOpacity
-      style={styles.resultBox}
-      onPress={() =>
-        router.push({
-          pathname: "/detail",
-          params: { mezmur: JSON.stringify(item) },
-        })
-      }
-    >
-      {item.poemType === "image" && item.poemContent ? (
-        <Image
-          source={{ uri: item.poemContent }}
-          style={styles.image}
-          resizeMode="contain"
-        />
-      ) : item.poemType === "markdown" && item.poemContent ? (
-        <Markdown style={{ body: { fontSize: 12 } }}>{item.poemContent}</Markdown>
-      ) : (
-        <Text style={styles.noContent}>No content available</Text>
-      )}
-      <Text style={styles.resultText}>{item.title}</Text>
-      {item.zemary && <Text style={styles.zemaryText}>by {item.zemary}</Text>}
-    </TouchableOpacity>
+  /* --------------------------- Render result item ------------------------- */
+  const renderResultItem = useCallback(
+    ({ item }: { item: SearchResult }) => (
+      <TouchableOpacity
+        style={styles.resultBox}
+        onPress={() =>
+          router.push({
+            pathname: "/detail",
+            params: { mezmur: JSON.stringify(item) },
+          })
+        }
+      >
+        {item.poemType === "image" && item.poemContent ? (
+          <Image source={{ uri: item.poemContent }} style={styles.image} />
+        ) : item.poemType === "markdown" && item.poemContent ? (
+          <Markdown style={{ body: { fontSize: 12 } }}>{item.poemContent}</Markdown>
+        ) : (
+          <Text style={styles.noContent}>No content available</Text>
+        )}
+        <Text style={styles.resultText} numberOfLines={2}>
+          {item.title}
+        </Text>
+        {item.zemary && <Text style={styles.zemaryText}>by {item.zemary}</Text>}
+      </TouchableOpacity>
+    ),
+    [router]
   );
 
+  /* ------------------------------- UI Render ------------------------------ */
   return (
     <View style={styles.container}>
+      {/* Search bar */}
       <Animated.View style={[styles.searchContainer, { borderColor }]}>
         <Ionicons name="search" size={20} color="#888" style={styles.searchIcon} />
         <TextInput
@@ -170,6 +181,7 @@ const SearchScreen: React.FC = () => {
           onSubmitEditing={handleSearch}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
+          returnKeyType="search"
         />
         {query.length > 0 && (
           <TouchableOpacity onPress={() => setQuery("")} style={styles.clearButton}>
@@ -181,27 +193,34 @@ const SearchScreen: React.FC = () => {
         </TouchableOpacity>
       </Animated.View>
 
+      {/* Loading */}
       {loading && <ActivityIndicator size="large" color="#000" style={{ marginTop: 20 }} />}
+
+      {/* Error message */}
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-      {!loading && history.length > 0 && results.length === 0 && (
-        <FlatList
-          style={{ marginTop: 16 }}
-          data={history}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={({ item }) => (
-            <View style={styles.historyItemContainer}>
-              <TouchableOpacity onPress={() => setQuery(item)} style={{ flex: 1 }}>
-                <Text style={styles.historyItem}>{item}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => removeHistoryItem(item)}>
-                <Ionicons name="close" size={18} color="#888" />
-              </TouchableOpacity>
-            </View>
-          )}
-        />
+      {/* History */}
+      {!loading && !results.length && history.length > 0 && (
+        <View style={{ marginTop: 16 }}>
+          <Text style={styles.sectionTitle}>Recent Searches</Text>
+          <FlatList
+            data={history}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={({ item }) => (
+              <View style={styles.historyItemContainer}>
+                <TouchableOpacity onPress={() => setQuery(item)} style={{ flex: 1 }}>
+                  <Text style={styles.historyItem}>{item}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => removeHistoryItem(item)}>
+                  <Ionicons name="close" size={18} color="#888" />
+                </TouchableOpacity>
+              </View>
+            )}
+          />
+        </View>
       )}
 
+      {/* Results */}
       {!loading && results.length > 0 && (
         <FlatList
           style={{ marginTop: 16 }}
@@ -210,48 +229,76 @@ const SearchScreen: React.FC = () => {
           renderItem={renderResultItem}
           numColumns={2}
           columnWrapperStyle={{ justifyContent: "space-between", marginBottom: 12 }}
+          showsVerticalScrollIndicator={false}
+          removeClippedSubviews
+          maxToRenderPerBatch={6}
+          initialNumToRender={6}
         />
       )}
     </View>
   );
 };
 
+/* ----------------------------- Styles ----------------------------- */
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff", padding: 16 },
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f0f0f0",
+    backgroundColor: "#f8f8f8",
     borderRadius: 25,
     paddingHorizontal: 12,
     height: 50,
     borderWidth: 2,
   },
   searchIcon: { marginRight: 8 },
-  searchInput: { flex: 1, fontSize: 16, paddingVertical: 0, zIndex: 1 },
-  clearButton: { marginHorizontal: 6, zIndex: 1 },
-  goButton: { marginLeft: 8, zIndex: 1 },
+  searchInput: { flex: 1, fontSize: 16 },
+  clearButton: { marginHorizontal: 6 },
+  goButton: { marginLeft: 8 },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#555",
+    marginBottom: 8,
+    marginLeft: 2,
+  },
   historyItemContainer: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#f2f2f2",
     borderRadius: 8,
     marginBottom: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
-  historyItem: { color: "#000" },
+  historyItem: { color: "#000", fontSize: 15 },
   resultBox: {
     width: ITEM_WIDTH,
     backgroundColor: "#fafafa",
     padding: 10,
-    borderRadius: 8,
+    borderRadius: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 2,
+    elevation: 2,
   },
   image: { width: "100%", height: 120, borderRadius: 8, marginBottom: 8 },
-  resultText: { color: "#000", fontSize: 14 },
+  resultText: { color: "#000", fontSize: 14, fontWeight: "600" },
   zemaryText: { color: "#555", fontSize: 12, marginTop: 2 },
-  noContent: { color: "#000", fontSize: 14, textAlign: "center", marginVertical: 8 },
-  errorText: { color: "red", marginTop: 10, textAlign: "center", fontWeight: "600" },
+  noContent: {
+    color: "#999",
+    fontSize: 13,
+    textAlign: "center",
+    marginVertical: 8,
+    fontStyle: "italic",
+  },
+  errorText: {
+    color: "red",
+    marginTop: 12,
+    textAlign: "center",
+    fontWeight: "600",
+  },
 });
 
 export default SearchScreen;

@@ -39,7 +39,7 @@ export default function TabsLayout() {
             <Ionicons name="home" size={size} color={color} />
           ),
           headerShown: false,
-          headerTitle: 'TikTok Clone',
+          headerTitle: 'Home',
           headerTitleStyle: {
             color: '#ffffff',
             fontWeight: 'bold',
@@ -86,7 +86,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="post"
         options={{
-          title: 'Create',
+          title: 'Post',
           tabBarIcon: ({ color, size }) => (
             <Feather name="plus-square" size={size} color={color} />
           ),
