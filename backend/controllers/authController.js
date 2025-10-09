@@ -70,12 +70,16 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
     try {
+        console.log(req.body);
+        console.log(0);
+
         const { email, password } = req.body;
         if (!email || !password) {
             return res.status(400).json(
                 createErrorResponse('Email and password are required.', 'Missing credentials')
             );
         }
+        console.log(1);
 
         const admin = await Admins.findOne({ email }).select('+password');
         if (!admin) {
@@ -83,6 +87,7 @@ export const login = async (req, res) => {
                 createErrorResponse('Invalid email or password.', 'Authentication failed')
             );
         }
+        console.log(2);
 
         const isMatch = await admin.isValidPassword(password);
         if (!isMatch) {
@@ -90,13 +95,22 @@ export const login = async (req, res) => {
                 createErrorResponse('Invalid email or password.', 'Authentication failed')
             );
         }
+        console.log(3);
 
         const token = signToken(admin);
         admin.password = undefined;
 
         res.status(200).json(
-            createSuccessResponse('Login successful', { token, admin })
+            createSuccessResponse('Login successful', {
+                token,
+                admin: {
+                    _id: admin._id,
+                    username: admin.username,
+                    email: admin.email,
+                },
+            })
         );
+
     } catch (err) {
         console.error('LOGIN ERROR:', err);
         res.status(500).json(
@@ -119,10 +133,20 @@ export const getProfile = async (req, res) => {
     }
 };
 
+export const getAllAdmins = async (req, res) => {
+    try {
+        const admins = await Admins.find().select('-password -passwordResetToken -passwordResetExpires');
+        res.status(200).json({ success: true, data: { admins } });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, message: 'Server error', error: err.message });
+    }
+};
+
 export const updateProfile = async (req, res) => {
     try {
-        const updates = {};
         const allowed = ['username', 'email', 'password'];
+        const updates = {};
 
         allowed.forEach((field) => {
             if (req.body[field]) updates[field] = req.body[field];
@@ -130,11 +154,27 @@ export const updateProfile = async (req, res) => {
 
         const admin = await Admins.findById(req.admin._id).select('+password');
         if (!admin) {
-            return res.status(404).json(
-                createErrorResponse('Admin not found', 'Admin not found')
-            );
+            return res
+                .status(404)
+                .json(createErrorResponse('Admin not found', 'Admin not found'));
         }
 
+        // ✅ Skip email update if unchanged
+        if (updates.email && updates.email === admin.email) {
+            delete updates.email;
+        }
+
+        // ✅ Check for duplicate email before saving
+        if (updates.email) {
+            const existing = await Admins.findOne({ email: updates.email });
+            if (existing && existing._id.toString() !== admin._id.toString()) {
+                return res
+                    .status(400)
+                    .json(createErrorResponse('Email already in use', 'Duplicate email'));
+            }
+        }
+
+        // ✅ Apply updates
         if (updates.username) admin.username = updates.username;
         if (updates.email) admin.email = updates.email;
         if (updates.password) admin.password = updates.password;
@@ -142,16 +182,27 @@ export const updateProfile = async (req, res) => {
         await admin.save();
         admin.password = undefined;
 
-        res.status(200).json(
-            createSuccessResponse('Profile updated successfully', { admin })
-        );
+        res
+            .status(200)
+            .json(createSuccessResponse('Profile updated successfully', { admin }));
     } catch (err) {
         console.error('UPDATE PROFILE ERROR:', err);
-        res.status(500).json(
-            createErrorResponse('Server error while updating profile', err.message)
-        );
+
+        // ✅ Handle duplicate key error gracefully
+        if (err.code === 11000) {
+            return res
+                .status(400)
+                .json(createErrorResponse('Email already in use', err.message));
+        }
+
+        res
+            .status(500)
+            .json(
+                createErrorResponse('Server error while updating profile', err.message)
+            );
     }
 };
+
 
 export const forgotPassword = async (req, res) => {
     try {
@@ -234,9 +285,11 @@ export const resetPassword = async (req, res) => {
 };
 
 export const deleteAdmin = async (req, res) => {
+    console.log('DELETE ADMIN REQ PARAMS:', req.params);
+
     try {
         const { id } = req.params;
-        
+
         if (req.admin._id.toString() === id.toString()) {
             return res.status(400).json(
                 createErrorResponse('You cannot delete your own account.', 'Self deletion not allowed')
@@ -288,22 +341,25 @@ export const deleteMyAccount = async (req, res) => {
 };
 
 export const authenticateToken = (req, res, next) => {
+    const authHeader = req.headers["authorization"];
+    const token = authHeader && authHeader.split(" ")[1];
 
-   return next();
-
-
-  const authHeader = req.headers["authorization"];
-  const token = authHeader && authHeader.split(" ")[1]; 
-
-  if (!token) {
-    return res.status(401).json({ message: "Access denied. No token provided." });
-  }
-
-  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
-    if (err) {
-      return res.status(403).json({ message: "Invalid token." });
+    if (!token) {
+        return res.status(401).json({ message: "Access denied. No token provided." });
     }
-    req.user = user;
-    next();
-  });
+
+    jwt.verify(token, process.env.JWT_SECRET, async (err, decoded) => {
+        if (err) {
+            return res.status(403).json({ message: "Invalid token." });
+        }
+
+        // Fetch the full admin from DB
+        const admin = await Admins.findById(decoded.id).select('-password');
+        if (!admin) {
+            return res.status(404).json({ message: "Admin not found." });
+        }
+
+        req.admin = admin; // ✅ Correct field name
+        next();
+    });
 };

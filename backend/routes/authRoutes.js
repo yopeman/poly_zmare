@@ -12,8 +12,15 @@ router.put('/profile', protect, authController.updateProfile);
 
 router.post('/forgot-password', authController.forgotPassword);
 router.patch('/reset-password/:token', authController.resetPassword);
+router.get('/admins', protect, authController.getAllAdmins);
+router.delete('/delete/:id', protect, authController.deleteAdmin);
+router.get("/reset-password", (req, res) => {
+    const token = req.query.token || ""; // get token from query
+    res.render("reset-password", { token }); // renders your EJS file
+});
+
+
+
 
 router.delete('/delete/me', protect, authController.deleteMyAccount);
-router.delete('/delete/:id', protect, authController.deleteAdmin);
-
 export default router;
