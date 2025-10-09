@@ -39,6 +39,12 @@ app.use((req, res, next) => {
     res.header("Access-Control-Allow-Headers", "Content-Type");
     next();
 });
+// also make direct route for /reset-password (if you prefer not in /api)
+app.get("/reset-password", (req, res) => {
+    const token = req.query.token || "";
+    res.render("reset-password", { token });
+});
+
 
 mongoose.connect(process.env.MONGODB_URL)
     .catch(err => console.error('MongoDB connection error:', err));
@@ -56,7 +62,7 @@ app.use(errorHandler);
 if (process.env.NODE_ENV !== 'vercel') {
     const PORT = process.env.PORT || 7000;
     app.listen(PORT, () => {
-        console.log(`Server is running on http://localhost:${PORT}`);
+        console.log(`Server is running on http://192.168.42.126:${PORT}`);
     });
 }
 export default app;
