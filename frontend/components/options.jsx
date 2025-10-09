@@ -1,11 +1,11 @@
 import { Redirect } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 
 export default function Options() {
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState<string | null>(null);
+  const [value, setValue] = useState(null);
   const [items, setItems] = useState([
     { label: 'Setting', value: 'setting' },
     { label: 'Login', value: 'login' },
