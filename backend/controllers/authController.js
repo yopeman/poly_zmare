@@ -226,7 +226,7 @@ export const forgotPassword = async (req, res) => {
                 message,
             });
             res.status(200).json(
-                createSuccessResponse('Reset token sent to email!')
+                createSuccessResponse('Reset token sent to your email!')
             );
         } catch (err) {
             admin.passwordResetToken = undefined;

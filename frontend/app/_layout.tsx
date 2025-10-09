@@ -1,10 +1,11 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { AuthProvider } from '@/context/AuthContext';
 
 export default function RootLayout() {
   return (
-    <>
+    <AuthProvider>
       <StatusBar 
         style="light" 
         backgroundColor="#000000"
@@ -87,6 +88,6 @@ export default function RootLayout() {
             headerBackTitle: 'Back',
           }} />
       </Stack>
-    </>
+    </AuthProvider>
   );
 }

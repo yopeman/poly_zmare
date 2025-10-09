@@ -25,10 +25,7 @@ export default function AdminManagement() {
   const [formData, setFormData] = useState({ username: '', email: '', password: '' });
   const [isMounted, setIsMounted] = useState(false);
 
-  const BASE_URL =
-    Platform.OS === 'web'
-      ? 'http://localhost:7000'
-      : 'http://192.168.42.126:7000';
+  const BASE_URL = 'http://localhost:7000';
 
   useEffect(() => setIsMounted(true), []);
 
