@@ -22,7 +22,7 @@ const protect = async (req, res, next) => {
                 createErrorResponse('You are not logged in', 'Token missing')
             );
         }
-        
+
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const currentUser = await Admins.findById(decoded.id).select('+password');
         if (!currentUser) {
@@ -49,5 +49,6 @@ const protect = async (req, res, next) => {
         );
     }
 };
+
 
 export default protect;
