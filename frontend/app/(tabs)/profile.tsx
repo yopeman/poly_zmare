@@ -16,10 +16,13 @@ export default function ProfilePage() {
   const { token, setToken, adminInfo, setAdminInfo } = useAuth();
   const router = useRouter();
 
-  const BASE_URL =
-    Platform.OS === 'web'
-      ? 'http://localhost:7000'
-      : 'http://192.168.42.126:7000';
+  useEffect(() => {
+    if (!token) {
+      router.replace('/login');
+    }
+  }, [token]);
+
+  const BASE_URL = 'http://localhost:7000'
 
   const [formData, setFormData] = useState({
     username: adminInfo?.username || "",
@@ -115,7 +118,7 @@ export default function ProfilePage() {
     }
 
     try {
-      const res = await fetch(`${BASE_URL}/api/auth/profile`, {
+      const res = await fetch(`${BASE_URL}/api/auth/profile/me`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -145,18 +148,9 @@ export default function ProfilePage() {
       return;
     }
 
-    const confirmed = await showAlert(
-      "Delete Account",
-      "⚠️ This action cannot be undone!\n\nAll your data will be permanently deleted. Are you absolutely sure you want to proceed?",
-      true
-    );
-
-    if (!confirmed) return;
-
-    // Double confirmation for destructive action
     const finalConfirmation = await showAlert(
-      "Final Confirmation",
-      "🚨 LAST WARNING: This will permanently erase your account and all associated data. This action cannot be reversed.\n\nType 'DELETE' to confirm:",
+      "Confirmation",
+      "This will permanently erase your account and all associated data. This action cannot be reversed.",
       true
     );
 
@@ -183,7 +177,7 @@ export default function ProfilePage() {
           if (Platform.OS === 'web') {
             window.location.reload();
           }
-        }, 2000);
+        }, 1000);
       } else {
         showAlert("Deletion Failed", data.message || "Failed to delete account. Please try again later.");
       }
