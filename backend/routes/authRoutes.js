@@ -20,8 +20,8 @@ router.delete('/delete/me', protect, authController.deleteMyAccount);
 router.delete('/delete/:id', protect, authController.deleteAdmin);
 
 router.get("/reset-password", (req, res) => {
-    const token = req.query.token || ""; // get token from query
-    res.render("reset-password", { token }); // renders your EJS file
+    const token = req.query.token || "";
+    res.render("reset-password", { token });
 });
 
 export default router;
