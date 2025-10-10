@@ -322,23 +322,36 @@ export const deleteAdmin = async (req, res) => {
 
 export const deleteMyAccount = async (req, res) => {
     try {
-        const removed = await Admins.findByIdAndDelete(req.admin._id);
-        if (!removed) {
-            return res.status(404).json(
-                createErrorResponse('Admin not found.', 'Admin not found')
-            );
+        // req.admin is set by protect middleware
+        if (!req.admin || !req.admin._id) {
+            return res.status(400).json({
+                success: false,
+                message: "No admin found in request (unauthorized or invalid token)",
+            });
         }
 
-        res.status(200).json(
-            createSuccessResponse('Account deleted successfully.')
-        );
-    } catch (err) {
-        console.error('DELETE ADMIN ERROR:', err);
-        res.status(500).json(
-            createErrorResponse('Server error while deleting account', err.message)
-        );
+        const deletedAdmin = await Admins.findByIdAndDelete(req.admin._id); // ✅ use Admins
+
+        if (!deletedAdmin) {
+            return res.status(404).json({
+                success: false,
+                message: "Admin not found or already deleted",
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Your account has been deleted successfully",
+        });
+    } catch (error) {
+        console.error("Delete my account error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Server error while deleting account",
+        });
     }
 };
+
 
 export const authenticateToken = (req, res, next) => {
     const authHeader = req.headers["authorization"];
