@@ -12,7 +12,7 @@ import {
 import MezmurDisplay from '@/components/mezmurDisplay';
 import { getLikedMezmurs } from '@/scripts/like'
 import { useFocusEffect } from 'expo-router';
-import { useAudio } from '@/context/AudioContext'; // Import the audio context
+import { useAudio } from '@/contexts/AudioContext'; // Import the audio context
 
 export default function SavedScreen() {
   type Mezmur = {

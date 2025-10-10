@@ -9,7 +9,7 @@ import {
   Dimensions,
   StatusBar
 } from 'react-native';
-import { useAudio } from '@/context/AudioContext';
+import { useAudio } from '@/contexts/AudioContext';
 import MezmurDisplay from '@/components/mezmurDisplay';
 
 export default function HomeScreen() {

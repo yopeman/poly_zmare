@@ -19,7 +19,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Markdown from "react-native-markdown-display";
 import { searchMezmur } from "@/scripts/fetchMezmure";
 import { useRouter } from "expo-router";
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../contexts/AuthContext';
 
 const { width } = Dimensions.get("window");
 const ITEM_WIDTH = (width - 48) / 2;

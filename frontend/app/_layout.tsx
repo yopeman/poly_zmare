@@ -1,8 +1,8 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AuthProvider } from '@/context/AuthContext';
-import { AudioProvider } from '@/context/AudioContext';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { AudioProvider } from '@/contexts/AudioContext';
 
 export default function RootLayout() {
   return (

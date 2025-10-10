@@ -6,7 +6,7 @@ import {
   Text, 
   View,
 } from 'react-native';
-import { useAudio } from '@/context/AudioContext'; // Import the audio context
+import { useAudio } from '@/contexts/AudioContext'; // Import the audio context
 
 export default function DetailScreen() {
   const { mezmur } = useLocalSearchParams();
