@@ -87,6 +87,12 @@ export default function RootLayout() {
             title: "Mezmur Detail",
             headerBackTitle: 'Back',
           }} />
+        <Stack.Screen
+          name="update_mezmur"
+          options={{
+            title: "Edit Mezmur",
+            headerBackTitle: 'Back',
+          }} />
       </Stack>
     </AuthProvider>
   );

@@ -27,7 +27,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(request_parser);
 
-app.use(rate_limit({
+app.use('/api/auth', rate_limit({
     windowMs: 15 * 60 * 1000,
     max: 100,
     message: 'Too many requests, please try again later.'
