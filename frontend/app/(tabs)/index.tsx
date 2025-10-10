@@ -7,10 +7,9 @@ import {
   View,
   FlatList,
   Dimensions,
-  Alert,
   StatusBar
 } from 'react-native';
-import { Audio } from 'expo-av';
+import { useAudio } from '@/context/AudioContext';
 import MezmurDisplay from '@/components/mezmurDisplay';
 
 export default function HomeScreen() {
@@ -24,12 +23,11 @@ export default function HomeScreen() {
   const [mezmurs, setMezmurs] = useState<Mezmur[]>([]);
   const [error, setError] = useState<any>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [currentAudio, setCurrentAudio] = useState<Audio.Sound | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
   
+  const { playSound, toggleSound, isPlaying, stopSound } = useAudio();
   const flatListRef = useRef<FlatList>(null);
   const { height } = Dimensions.get('window');
 
@@ -48,69 +46,12 @@ export default function HomeScreen() {
     }  
   }, [currentIndex, height, hasMore, isFetching, mezmurs.length]);
 
-  const playSound = async (index: number = currentIndex) => {
-    try {
-      // Stop current audio
-      if (currentAudio) {
-        await currentAudio.stopAsync();
-        await currentAudio.unloadAsync();
-        setCurrentAudio(null);
-      }
-
-      if (!mezmurs.length || !mezmurs[index]?.audioUrl) return;
-
-      const { sound } = await Audio.Sound.createAsync(
-        { uri: mezmurs[index].audioUrl },
-        { shouldPlay: true }
-      );
-      
-      sound.setOnPlaybackStatusUpdate((status: any) => {
-        if (status.didJustFinish) {
-          setIsPlaying(false);
-        }
-      });
-
-      setCurrentAudio(sound);
-      setIsPlaying(true);
-    } catch (err) {
-      console.error('Error while playing sound:', err);
-      Alert.alert('Playback Error', 'Unable to play the audio. Please try again.');
+  // Play sound when index changes
+  useEffect(() => {
+    if (mezmurs.length > 0 && mezmurs[currentIndex]?.audioUrl) {
+      playSound(mezmurs[currentIndex].audioUrl);
     }
-  };
-
-  const stopSound = async () => {
-    if (currentAudio) {
-      await currentAudio.stopAsync();
-      await currentAudio.unloadAsync();
-      setCurrentAudio(null);
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleSound = async () => {
-    if (!mezmurs.length || !mezmurs[currentIndex]?.audioUrl) return;
-    
-    try {
-      if (!currentAudio) {
-        await playSound();
-        return;
-      }
-
-      const status = await currentAudio.getStatusAsync();
-      if (status.isLoaded) {
-        if (status.isPlaying) {
-          await currentAudio.pauseAsync();
-          setIsPlaying(false);
-        } else {
-          await currentAudio.playAsync();
-          setIsPlaying(true);
-        }
-      }
-    } catch (err) {
-      console.error('Audio toggle error:', err);
-      Alert.alert('Playback Error', 'Unable to toggle audio playback. Please try again.');
-    }
-  };
+  }, [currentIndex, mezmurs]);
 
   // Fetch mezmurs
   const fetchMezmurs = async (pageNum: number) => {
@@ -157,22 +98,6 @@ export default function HomeScreen() {
       fetchMezmurs(page);
     }
   }, [page]);
-
-  // Play sound when index changes
-  useEffect(() => {
-    if (mezmurs.length > 0) {
-      playSound();
-    }
-  }, [currentIndex]);
-
-  // Cleanup audio
-  useEffect(() => {
-    return () => {
-      if (currentAudio) {
-        currentAudio.unloadAsync();
-      }
-    };
-  }, []);
 
   if (loading && mezmurs.length === 0) {
     return (
