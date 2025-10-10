@@ -152,7 +152,7 @@ export const updateProfile = async (req, res) => {
             if (req.body[field]) updates[field] = req.body[field];
         });
 
-        const admin = await Admins.findById(req.admin._id).select('+password');
+        const admin = await Admins.findById(req.params?.id || req.admin?._id).select('+password');
         if (!admin) {
             return res
                 .status(404)

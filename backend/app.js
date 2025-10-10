@@ -27,11 +27,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(request_parser);
 
-// app.use(rate_limit({
-//     windowMs: 15 * 60 * 1000,
-//     max: 100,
-//     message: 'Too many requests, please try again later.'
-// }));
+app.use('/api/auth', rate_limit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: 'Too many requests, please try again later.'
+}));
 
 app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "*");
