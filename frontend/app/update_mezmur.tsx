@@ -1,11 +1,10 @@
 import React, {useEffect} from 'react';
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   StyleSheet, 
   Text, 
   View,
 } from 'react-native';
-import { useRouter } from "expo-router";
 import { useAuth } from '../contexts/AuthContext';
 
 
