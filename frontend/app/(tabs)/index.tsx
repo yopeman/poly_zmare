@@ -1,4 +1,3 @@
-import { searchMezmur } from '@/scripts/fetchMezmure';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { 
   ActivityIndicator, 
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 import { useAudio } from '@/contexts/AudioContext';
 import MezmurDisplay from '@/components/mezmurDisplay';
+import { searchMezmur } from '@/scripts/fetchMezmure';
 
 export default function HomeScreen() {
   type Mezmur = {
@@ -26,126 +26,81 @@ export default function HomeScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [isFetching, setIsFetching] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   
   const { playSound, toggleSound, isPlaying, stopSound } = useAudio();
   const flatListRef = useRef<FlatList>(null);
   const { height } = Dimensions.get('window');
 
-  // Memoized scroll handler - simplified
+  const LIMIT = 5;
+  const ITEM_HEIGHT = height * 0.95;
+
   const onScroll = useCallback((event: any) => {
     const offsetY = event.nativeEvent.contentOffset.y;
-    const index = Math.round(offsetY / (height * 0.95));
+    const index = Math.round(offsetY / ITEM_HEIGHT);
 
     if (currentIndex !== index) {
       setCurrentIndex(index);
-    }  
-  }, [currentIndex, height]);
+    }
+  }, [currentIndex, ITEM_HEIGHT]);
 
-  // Improved onEndReached handler for pagination
   const onEndReached = useCallback(() => {
-    if (hasMore && !isFetching && mezmurs.length > 0) {
+    if (hasMore && mezmurs.length > 0) {
       setPage(prev => prev + 1);
     }
-  }, [hasMore, isFetching, mezmurs.length]);
+  }, [hasMore, mezmurs.length]);
 
-  // Pull to refresh
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     setPage(1);
     setHasMore(true);
     setError(null);
-    
-    try {
-      const mezmurResponse = await searchMezmur({ 
-        page: 1, 
-        limit: 10 
-      });
-      
-      if (mezmurResponse?.data) {
-        setMezmurs(mezmurResponse.data);
-        setHasMore(mezmurResponse.data.length === 10);
-      }
-    } catch (err) {
-      console.error('Refresh error:', err);
-      setError({ message: 'Failed to refresh content' });
-    } finally {
-      setRefreshing(false);
-      setLoading(false);
-    }
+    fetchMezmurs();
   }, []);
 
-  // Play sound when index changes
   useEffect(() => {
+    console.log(
+      mezmurs.length, 
+      currentIndex, 
+      mezmurs[currentIndex]?.audioUrl,
+      mezmurs.length > 0 && mezmurs[currentIndex]?.audioUrl ? 'play' : ''
+    );
+    
     if (mezmurs.length > 0 && mezmurs[currentIndex]?.audioUrl) {
-      playSound(mezmurs[currentIndex].audioUrl);
+      const url = mezmurs[currentIndex].audioUrl;
+      const timeout = setTimeout(() => playSound(url), 150);
+      return () => clearTimeout(timeout);
     }
   }, [currentIndex, mezmurs]);
 
-  // Improved fetch mezmurs with better error handling and state management
-  const fetchMezmurs = useCallback(async (pageNum: number, isRefresh = false) => {
-    if (isFetching || (!hasMore && pageNum > 1)) return;
+
+
+  const fetchMezmurs = async () => {
+    const mezmurResponse = await searchMezmur({
+      limit: LIMIT,
+      page,
+      setLoading,
+      setError
+    });
+
+    if (mezmurResponse?.data) {
+      setMezmurs(prev => [...mezmurs, ...mezmurResponse?.data]);
+    }
     
-    setIsFetching(true);
-    try {
-      const mezmurResponse = await searchMezmur({ 
-        page: pageNum, 
-        limit: 10 
-      });
-      
-      if (mezmurResponse?.data && mezmurResponse.data.length > 0) {
-        setMezmurs(prev => {
-          if (pageNum === 1) {
-            return mezmurResponse.data;
-          }
-          
-          const existingIds = new Set(prev.map(m => m._id));
-          const newItems = mezmurResponse.data.filter((m: Mezmur) => !existingIds.has(m._id));
-          
-          return [...prev, ...newItems];
-        });
-        
-        // Set hasMore based on whether we got a full page
-        setHasMore(mezmurResponse.data.length === 10);
-      } else {
-        setHasMore(false);
-        if (pageNum === 1) {
-          setMezmurs([]);
-        }
-      }
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setError({ message: 'Failed to load content' });
-      
-      // Only show error if it's the first page and we have no data
-      if (pageNum === 1 && mezmurs.length === 0) {
-        setError({ message: 'Failed to load content' });
-      }
-    } finally {
-      setIsFetching(false);
-      setLoading(false);
+    if (mezmurResponse?.data.length < LIMIT) {
+      setHasMore(false);
     }
-  }, [isFetching, hasMore, mezmurs.length]);
+  }
 
-  // Initial load
   useEffect(() => {
-    fetchMezmurs(1);
-  }, []);
-
-  // Load more when page changes
-  useEffect(() => {
-    if (page > 1) {
-      fetchMezmurs(page);
-    }
+    fetchMezmurs();
   }, [page]);
 
-  // Reset states on component mount
   useEffect(() => {
-    return () => {
-      // Cleanup if needed when component unmounts
-    };
-  }, []);
+    if (error?.status === 404) {
+      setHasMore(false);
+    }
+  }, [error, error?.status]);
 
   if (loading && mezmurs.length === 0) {
     return (
@@ -156,12 +111,12 @@ export default function HomeScreen() {
     );
   }
 
-  if (error && mezmurs.length === 0) {
+  if (error && mezmurs.length === 0 && error?.status !== 404) {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorText}>Error loading content</Text>
         <Text style={styles.errorSubText}>{error.message}</Text>
-        <Text style={styles.retryText} onPress={() => fetchMezmurs(1)}>
+        <Text style={styles.retryText} onPress={() => fetchMezmurs()}>
           Tap to retry
         </Text>
       </View>
@@ -172,7 +127,7 @@ export default function HomeScreen() {
     return (
       <View style={styles.emptyContainer}>
         <Text style={styles.emptyText}>No mezmurs available</Text>
-        <Text style={styles.retryText} onPress={() => fetchMezmurs(1)}>
+        <Text style={styles.retryText} onPress={() => fetchMezmurs()}>
           Tap to refresh
         </Text>
       </View>
@@ -185,22 +140,24 @@ export default function HomeScreen() {
       <FlatList
         data={mezmurs}
         renderItem={({ item, index }) => (
-          <MezmurDisplay 
-            item={item} 
-            toggleSound={toggleSound}
-            isPlaying={index === currentIndex && isPlaying}
-          />
+          <View style={{ height: ITEM_HEIGHT }}>
+            <MezmurDisplay 
+              item={item} 
+              toggleSound={toggleSound}
+              isPlaying={index === currentIndex && isPlaying}
+            />
+          </View>
         )}
         keyExtractor={(item) => item._id}
         pagingEnabled
         showsVerticalScrollIndicator={false}
         snapToAlignment="start"
         decelerationRate="fast"
-        snapToInterval={height}
+        snapToInterval={ITEM_HEIGHT}
         scrollEventThrottle={16}
         onScroll={onScroll}
         onEndReached={onEndReached}
-        onEndReachedThreshold={0.3} // Load more when 30% from the end
+        onEndReachedThreshold={0.3}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -284,7 +241,8 @@ const styles = StyleSheet.create({
     height: 120,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 20
+    paddingVertical: 20,
+    marginTop: 25
   },
   footerText: {
     color: '#888',
