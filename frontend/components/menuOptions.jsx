@@ -8,10 +8,12 @@ import {
   Pressable,
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
+import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from "expo-router";
 
 const ThreeDotMenu = () => {
   const [visible, setVisible] = useState(false);
+  const { token, setToken, setAdminInfo } = useAuth();
   const router = useRouter();
 
   const toggleModal = () => setVisible((prev) => !prev);
@@ -39,27 +41,36 @@ const ThreeDotMenu = () => {
           <View style={styles.menuContainer}>
             <Text style={styles.menuHeader}>Menu</Text>
 
-            <Pressable style={styles.menuItem} onPress={() => handleNavigate("/setting")}>
+            {/* <Pressable style={styles.menuItem} onPress={() => handleNavigate("/setting")}>
               <Text style={styles.menuText}>Settings</Text>
-            </Pressable>
+            </Pressable> */}
 
+            {!token ? 
             <Pressable style={styles.menuItem} onPress={() => handleNavigate("/login")}>
               <Text style={styles.menuText}>Login</Text>
             </Pressable>
+            :
+            <Pressable style={styles.menuItem} onPress={() => {
+              setToken(null);
+              setAdminInfo(null);              
+              setTimeout(() => { router.replace('/'); }, 1000);
+            }}>
+              <Text style={styles.menuText}>Logout</Text>
+            </Pressable>}
 
-            <Pressable
+            {token && <Pressable
               style={styles.menuItem}
               onPress={() => handleNavigate("/user_management")}
             >
               <Text style={styles.menuText}>User Management</Text>
-            </Pressable>
+            </Pressable>}
 
-            <Pressable
+           {token && <Pressable
               style={styles.menuItem}
               onPress={() => handleNavigate("/mezmur_management")}
             >
               <Text style={styles.menuText}>Mezmur Management</Text>
-            </Pressable>
+            </Pressable>}
 
             <Pressable style={styles.menuItem} onPress={() => handleNavigate("/about")}>
               <Text style={styles.menuText}>About</Text>
