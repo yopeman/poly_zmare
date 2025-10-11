@@ -1,7 +1,6 @@
 import axios from 'axios';
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
-const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:7000';
+import { BASE_URL } from "@/constants/baseurl";
 
 export const unprotectedApi = axios.create({
     baseURL: BASE_URL,

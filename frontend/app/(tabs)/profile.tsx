@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from 'expo-router';
+import { BASE_URL } from "@/constants/baseurl";
 
 export default function ProfilePage() {
   const { token, setToken, adminInfo, setAdminInfo } = useAuth();
@@ -21,8 +22,6 @@ export default function ProfilePage() {
       router.replace('/login');
     }
   }, [token]);
-
-  const BASE_URL = 'http://localhost:7000'
 
   const [formData, setFormData] = useState({
     username: adminInfo?.username || "",

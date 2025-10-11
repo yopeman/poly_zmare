@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { BASE_URL } from "@/constants/baseurl";
 
 // Types
 interface Admin {
@@ -34,9 +35,6 @@ interface ApiResponse {
   };
   message?: string;
 }
-
-// Constants
-const BASE_URL = 'http://localhost:7000';
 
 export default function AdminManagement() {
   const { token, setToken, adminInfo } = useAuth();

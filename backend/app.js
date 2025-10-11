@@ -62,7 +62,7 @@ app.use(errorHandler);
 if (process.env.NODE_ENV !== 'vercel') {
     const PORT = process.env.PORT || 7000;
     app.listen(PORT, () => {
-        console.log(`Server is running on http://192.168.42.126:${PORT}`);
+        console.log(`Server is running on ${process.env.BASE_URL}:${PORT}`);
     });
 }
 export default app;

@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
+import { BASE_URL } from "@/constants/baseurl";
 
 // Types
 interface LoginResponse {
@@ -35,7 +36,6 @@ interface ResetPasswordResponse {
 }
 
 // Constants
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:7000';
 const ALERT = {
   TITLES: {
     ERROR: 'Error',

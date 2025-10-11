@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert,Platform } from 'react-native';
+import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { useRouter } from 'expo-router';
+import { BASE_URL } from "@/constants/baseurl";
 
 export default function RegisterAdmin() {
   const { token } = useAuth();
@@ -10,10 +11,6 @@ export default function RegisterAdmin() {
   const [formData, setFormData] = useState({ username: '', email: '', password: '' });
   const [isMounted, setIsMounted] = useState(false);
 
-    const BASE_URL =
-      Platform.OS === 'web'
-        ? 'http://localhost:7000' 
-        : 'http://192.168.42.126:7000'; 
   useEffect(() => {
     setIsMounted(true);
   }, []);
