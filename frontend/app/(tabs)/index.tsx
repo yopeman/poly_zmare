@@ -32,7 +32,7 @@ export default function HomeScreen() {
   const flatListRef = useRef<FlatList>(null);
   const { height } = Dimensions.get('window');
 
-  const LIMIT = 5;
+  const LIMIT = 25;
   const ITEM_HEIGHT = height * 0.95;
 
   const onScroll = useCallback((event: any) => {
