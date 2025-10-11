@@ -71,7 +71,7 @@ export default function HelpScreen() {
             <Text style={[styles.listTitle, { marginTop: 10 }]}>Example:</Text>
             <View style={styles.codeBox}>
               <Text style={styles.codeText}>
-                {`# በእግዚአብሔር ልብ ደስ ይበለን\n\nበጽዮን ሰዎች ይደሰቱ።\n\n- አምላካችን ታላቅ ነው\n- ሁሉን ይመራል።`}
+                {`# ወዳንቺ የመጣው\n\nወዳንቺ የመጣው በብሩህ ደመና\nከሦስቱ አካል አንዱ ክርስቶስ ነውና\nየጠፋ በግ አዳም ታደሰ በጌታ\nባንቺ ተፈጸመ የሰው ልጆች ደስታ`}
               </Text>
             </View>
           </View>
