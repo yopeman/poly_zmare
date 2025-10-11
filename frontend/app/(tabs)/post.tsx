@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  Dimensions
 } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { Audio } from "expo-av";
@@ -26,6 +27,7 @@ export default function PostPage() {
   const [audio, setAudio] = useState<FileData | null>(null);
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [loading, setLoading] = useState(false);
+  const { height } = Dimensions.get('window');
 
   const pickFile = async (fileType: "image" | "audio") => {
     try {
@@ -247,7 +249,7 @@ const handleSubmit = async () => {
             borderWidth: 1,
             borderColor: "#ddd",
             padding: 10,
-            height: 100,
+            height: height,
             borderRadius: 6,
             marginBottom: 10,
             textAlignVertical: "top",
