@@ -8,13 +8,15 @@ const storage = new CloudinaryStorage({
     let resourceType = "image";
 
     if (file.mimetype.startsWith("audio/")) {
-      resourceType = "video"; // Cloudinary treats audio as 'video' resources
+      resourceType = "video";
     }
+
+    console.log(file);
+    
 
     return {
       folder: "uploads",
       resource_type: resourceType,
-      // allowed_formats: ["jpg", "jpeg", "png", "gif", "mp3", "wav", "ogg"]
     };
   },
 });
