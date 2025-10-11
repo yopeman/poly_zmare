@@ -218,7 +218,7 @@ export const searchMezmurs = async (req, res) => {
         ],
       } : {};
 
-    const mezmurs = await Mezmurs.find(searchQuery) /*.sort({searchCount: -1, updatedAt: -1}) */ .skip(offset).limit(limit);
+    const mezmurs = await Mezmurs.find(searchQuery).sort({searchCount: -1}).skip(offset).limit(limit);
     if (!mezmurs.length) {
       return res.status(404).json({
         success: false,
@@ -227,7 +227,10 @@ export const searchMezmurs = async (req, res) => {
         data: null,
       });
     }
-    await Mezmurs.updateMany(searchQuery, { $inc: { searchCount: 1 } });
+
+    if (query.trim()) {
+      await Mezmurs.updateMany(searchQuery, { $inc: { searchCount: 1 } }); 
+    }
 
     return res.status(200).json({
       success: true,
@@ -270,7 +273,9 @@ export const getSavedMezmurs = async (req, res) => {
       });
     }
 
-    const mezmurs = await Mezmurs.find({ _id: { $in: idArray } });
+    const searchQuery = { _id: { $in: idArray } };
+    const mezmurs = await Mezmurs.find(searchQuery);
+    await Mezmurs.updateMany(searchQuery, { $inc: { searchCount: 1 } });
 
     return res.status(200).json({
       success: true,
