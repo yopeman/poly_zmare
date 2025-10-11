@@ -12,13 +12,10 @@ export const unprotectedApi = axios.create({
 
 export const protectedApi = axios.create({
     baseURL: BASE_URL,
-    // Remove the hardcoded Authorization header from here
 });
 
-// Request interceptor to add auth token
 protectedApi.interceptors.request.use(async (config) => {
   try {
-    // Try different possible storage keys
     const token = await AsyncStorage.getItem("token") || 
                   await AsyncStorage.getItem("authToken") ||
                   await AsyncStorage.getItem("userToken");
@@ -39,13 +36,12 @@ protectedApi.interceptors.request.use(async (config) => {
   }
 });
 
-// Response interceptor to handle token errors
 protectedApi.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
       console.log('Authentication error, redirect to login');
-      // You might want to redirect to login page here
+ 
     }
     return Promise.reject(error);
   }
