@@ -1,46 +1,62 @@
+// Expo File Management Utilities
+import * as FileSystem from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Directory, File, Paths } from 'expo-file-system';
 import * as MediaLibrary from 'expo-media-library';
 
+////////////////////////////////////////
 const DOWNLOAD_KEY = 'downloadMezmurs';
 const ALBUM_NAME = 'Poly-Zmare';
 
-/* --------------------------- Permission Handling -------------------------- */
-const requestPermission = async () => {
+////////////////////////////////////////
+// 🔒 Permissions
+////////////////////////////////////////
+
+const requestMediaPermission = async () => {
   try {
     const { status } = await MediaLibrary.requestPermissionsAsync();
     if (status !== 'granted') {
-      alert('Permission required to save files to your public folder');
+      alert('Permission required to save files to your public folder.');
       return false;
     }
     return true;
   } catch (error) {
-    console.error('Error requesting media permission:', error);
+    console.error('❌ Error requesting media permission:', error);
     return false;
   }
 };
 
-/* --------------------------- File Utilities -------------------------- */
-// Download file to app's private directory using new File/Directory API
-const downloadFile = async (url, subDir = 'downloads') => {
+////////////////////////////////////////
+// 💾 File Utilities
+////////////////////////////////////////
+
+const ensureDirExists = async (directoryUri) => {
+  try {
+    const info = await FileSystem.getInfoAsync(directoryUri);
+    if (!info.exists) {
+      await FileSystem.makeDirectoryAsync(directoryUri, { intermediates: true });
+    }
+  } catch (error) {
+    console.error('❌ Failed to ensure directory:', directoryUri, error);
+  }
+};
+
+export const downloadFile = async (url, subDir = 'downloads') => {
+  if (!url) throw new Error('Invalid URL provided for download.');
+
   try {
     const filename = url.split('/').pop();
-    const directory = new Directory(Paths.document, subDir);
+    const directoryUri = `${FileSystem.documentDirectory}${subDir}/`;
+    const fileUri = `${directoryUri}${filename}`;
 
-    // Ensure directory exists
-    await directory.create();
+    await ensureDirExists(directoryUri);
 
-    // Create a file reference
-    const file = new File(directory, filename);
+    const { status, uri } = await FileSystem.downloadAsync(url, fileUri);
 
-    // Download the file
-    const result = await file.downloadFileAsync(url);
-
-    if (result.exists) {
-      console.log('✅ File downloaded:', file.uri);
-      return file.uri;
+    if (status === 200) {
+      console.log('✅ File downloaded:', uri);
+      return uri;
     } else {
-      throw new Error('File download failed');
+      throw new Error(`Download failed with status: ${status}`);
     }
   } catch (error) {
     console.error('❌ Error downloading file:', error);
@@ -48,13 +64,17 @@ const downloadFile = async (url, subDir = 'downloads') => {
   }
 };
 
-// Delete a file by URI
-const deleteFile = async (uri) => {
-  try {
-    if (!uri) return false;
+export const deleteFile = async (uri) => {
+  if (!uri) return false;
 
-    const file = new File(uri); // reference to file
-    await file.deleteAsync({ idempotent: true });
+  try {
+    const info = await FileSystem.getInfoAsync(uri);
+    if (!info.exists) {
+      console.log('⚠️ File not found (already deleted):', uri);
+      return false;
+    }
+
+    await FileSystem.deleteAsync(uri, { idempotent: true });
     console.log('🗑️ File deleted:', uri);
     return true;
   } catch (error) {
@@ -63,28 +83,24 @@ const deleteFile = async (uri) => {
   }
 };
 
-// Download a file to public folder (MediaLibrary / album)
-const downloadToPublicFolder = async (url) => {
+export const downloadToPublicFolder = async (url) => {
+  if (!url) return null;
+
   try {
-    const hasPermission = await requestPermission();
+    const hasPermission = await requestMediaPermission();
     if (!hasPermission) return null;
 
     const filename = url.split('/').pop();
+    const tempDirUri = `${FileSystem.cacheDirectory}tempDownloads/`;
+    const tempFileUri = `${tempDirUri}${filename}`;
 
-    // 1️⃣ Download to a temporary private directory
-    const tempDir = new Directory(Paths.cache, 'tempDownloads');
-    await tempDir.create();
-    const tempFile = new File(tempDir, filename);
-    const result = await tempFile.downloadFileAsync(url);
+    await ensureDirExists(tempDirUri);
 
-    if (!result.exists) {
-      throw new Error('File download failed');
-    }
+    const { status } = await FileSystem.downloadAsync(url, tempFileUri);
+    if (status !== 200) throw new Error('Temporary file download failed.');
 
-    // 2️⃣ Save to MediaLibrary
-    const asset = await MediaLibrary.createAssetAsync(tempFile.uri);
+    const asset = await MediaLibrary.createAssetAsync(tempFileUri);
 
-    // 3️⃣ Create or get album
     let album = await MediaLibrary.getAlbumAsync(ALBUM_NAME);
     if (!album) {
       album = await MediaLibrary.createAlbumAsync(ALBUM_NAME, asset, false);
@@ -93,7 +109,9 @@ const downloadToPublicFolder = async (url) => {
       await MediaLibrary.addAssetsToAlbumAsync([asset], album, false);
     }
 
+    await FileSystem.deleteAsync(tempFileUri, { idempotent: true });
     console.log('✅ File saved to album:', ALBUM_NAME);
+
     return asset.uri;
   } catch (error) {
     console.error('❌ Error saving to public folder:', error);
@@ -101,11 +119,22 @@ const downloadToPublicFolder = async (url) => {
   }
 };
 
-/* -------------------------- AsyncStorage Utilities ------------------------ */
+////////////////////////////////////////
+// 🧠 AsyncStorage Utilities
+////////////////////////////////////////
+
+const safeParse = (json, fallback = []) => {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return fallback;
+  }
+};
+
 const loadDownloadMezmurs = async () => {
   try {
     const data = await AsyncStorage.getItem(DOWNLOAD_KEY);
-    return data ? JSON.parse(data) : [];
+    return safeParse(data);
   } catch (error) {
     console.error('❌ Failed to load downloads:', error);
     return [];
@@ -120,13 +149,18 @@ const saveDownloadMezmurArrays = async (mezmurs) => {
   }
 };
 
-/* ---------------------------- Core Functionality -------------------------- */
+////////////////////////////////////////
+// ⚙️ Core Functionality
+////////////////////////////////////////
+
 export const saveDownloadMezmur = async (mezmur) => {
-  console.log('saveDownloadMezmur: ', mezmur);
-  
+  if (!mezmur?._id) {
+    console.warn('⚠️ Invalid mezmur object.');
+    return false;
+  }
+
   try {
     const downloadMezmurs = await loadDownloadMezmurs();
-
     const alreadyExists = downloadMezmurs.some((m) => m._id === mezmur._id);
     if (alreadyExists) {
       console.log(`⚠️ Mezmur already downloaded: ${mezmur._id}`);
@@ -135,20 +169,16 @@ export const saveDownloadMezmur = async (mezmur) => {
 
     const updatedMezmur = { ...mezmur };
 
-    // Download image if exists
     if (mezmur.poemType === 'image' && mezmur.poemContent) {
       updatedMezmur.poemContent = await downloadFile(mezmur.poemContent);
     }
 
-    // Download audio
     if (mezmur.audioUrl) {
       updatedMezmur.audioUrl = await downloadFile(mezmur.audioUrl);
     }
 
-    downloadMezmurs.push(updatedMezmur);
-    await saveDownloadMezmurArrays(downloadMezmurs);
+    await saveDownloadMezmurArrays([...downloadMezmurs, updatedMezmur]);
     console.log(`✅ Mezmur saved: ${mezmur._id}`);
-
     return true;
   } catch (error) {
     console.error('❌ Failed to save mezmur:', error);
@@ -176,11 +206,10 @@ export const saveToPublicFolder = async (mezmur) => {
   }
 };
 
-export const getDownloadMezmurs = async () => {
-  return await loadDownloadMezmurs();
-};
+export const getDownloadMezmurs = async () => loadDownloadMezmurs();
 
 export const isDownloadMezmur = async (mezmur) => {
+  if (!mezmur?._id) return false;
   try {
     const downloadMezmurs = await loadDownloadMezmurs();
     return downloadMezmurs.some((m) => m._id === mezmur._id);
@@ -191,27 +220,28 @@ export const isDownloadMezmur = async (mezmur) => {
 };
 
 export const removeDownloadMezmur = async (mezmur) => {
+  if (!mezmur?._id) return false;
+
   try {
     const downloadMezmurs = await loadDownloadMezmurs();
     const target = downloadMezmurs.find((m) => m._id === mezmur._id);
-
     if (!target) {
       console.log(`⚠️ Mezmur not found: ${mezmur._id}`);
       return false;
     }
 
-    // Delete files
     if (target.poemType === 'image' && target.poemContent) {
       await deleteFile(target.poemContent);
     }
+
     if (target.audioUrl) {
       await deleteFile(target.audioUrl);
     }
 
     const updated = downloadMezmurs.filter((m) => m._id !== mezmur._id);
     await saveDownloadMezmurArrays(updated);
-    console.log(`🗑️ Mezmur removed: ${mezmur._id}`);
 
+    console.log(`🗑️ Mezmur removed: ${mezmur._id}`);
     return true;
   } catch (error) {
     console.error('❌ Failed to remove mezmur:', error);
