@@ -167,8 +167,8 @@ const handleSubmit = async () => {
 
   return (
     <View style={{ flex: 1, padding: 20, backgroundColor: "#fff" }}>
-      <Text style={{ fontSize: 22, fontWeight: "bold", marginBottom: 20 }}>
-        Create Mezmur
+      <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 8 }}>
+        New Mezmur
       </Text>
       <TextInput
         placeholder="Title"
@@ -249,7 +249,7 @@ const handleSubmit = async () => {
             borderWidth: 1,
             borderColor: "#ddd",
             padding: 10,
-            height: height,
+            height: 150,
             borderRadius: 6,
             marginBottom: 10,
             textAlignVertical: "top",

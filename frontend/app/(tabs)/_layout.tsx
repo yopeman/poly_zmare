@@ -3,9 +3,9 @@ import { Tabs, useRouter } from 'expo-router';
 import { Ionicons, MaterialIcons, Feather } from '@expo/vector-icons';
 import { Pressable } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
+import HeadBar from '@/components/headBar';
 
 const TabOne = () => {
-  const router = useRouter();
   return (
     <Tabs
       screenOptions={{
@@ -38,8 +38,8 @@ const TabOne = () => {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home" size={size} color={color} />
           ),
-          headerShown: false,
-          headerTitle: 'Home',
+          headerShown: true,
+          headerTitle: 'Poly Zmare',
           headerTitleStyle: {
             color: '#ffffff',
             fontWeight: 'bold',
@@ -48,28 +48,7 @@ const TabOne = () => {
           headerStyle: {
             backgroundColor: '#000000',
           },
-          headerRight: () => (
-            <>
-              <Pressable
-                onPress={() => router.push('/search')}
-                style={({ pressed }) => ({
-                  opacity: pressed ? 0.5 : 1,
-                  marginRight: 15,
-                })}
-              >
-                <Ionicons name="search" size={24} color="#ffffff" />
-              </Pressable>
-              <Pressable
-                onPress={() => router.push('/setting')}
-                style={({ pressed }) => ({
-                  opacity: pressed ? 0.5 : 1,
-                  marginRight: 15,
-                })}
-              >
-                <Ionicons name="ellipsis-vertical" size={20} color="#ffffff" />
-              </Pressable>
-            </>
-          ),
+          headerRight: () => (<HeadBar/>),
         }}
       />
       <Tabs.Screen
@@ -79,9 +58,10 @@ const TabOne = () => {
           tabBarIcon: ({ color, size }) => (
             <Feather name="plus-square" size={size} color={color} />
           ),
-          headerShown: false,
-          headerTitle: 'Create Post',
+          headerShown: true,
+          headerTitle: 'Post New Mezmur',
           tabBarButton: () => null,
+          headerRight: () => (<HeadBar/>),
         }}
       />
       <Tabs.Screen
@@ -91,8 +71,9 @@ const TabOne = () => {
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="favorite" size={size} color={color} />
           ),
-          headerShown: false,
-          headerTitle: 'Saved Videos',
+          headerShown: true,
+          headerTitle: 'Liked Mezmurs',
+          headerRight: () => (<HeadBar/>),
         }}
       />
       <Tabs.Screen
@@ -102,9 +83,10 @@ const TabOne = () => {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" size={size} color={color} />
           ),
-          headerShown: false,
+          headerShown: true,
           headerTitle: 'My Profile',
           tabBarButton: () => null,
+          headerRight: () => (<HeadBar/>),
         }}
       />
       <Tabs.Screen
@@ -114,8 +96,9 @@ const TabOne = () => {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="download" size={size} color={color} />
           ),
-          headerShown: false,
-          headerTitle: 'Downloads',
+          headerShown: true,
+          headerTitle: 'Downloaded Mezmurs',
+          headerRight: () => (<HeadBar/>),
         }}
       />
     </Tabs>
@@ -123,7 +106,6 @@ const TabOne = () => {
 }
 
 const TabTwo = () => {
-  const router = useRouter();
   return (
     <Tabs
       screenOptions={{
@@ -156,8 +138,8 @@ const TabTwo = () => {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home" size={size} color={color} />
           ),
-          headerShown: false,
-          headerTitle: 'Home',
+          headerShown: true,
+          headerTitle: 'Poly Zmare',
           headerTitleStyle: {
             color: '#ffffff',
             fontWeight: 'bold',
@@ -166,28 +148,7 @@ const TabTwo = () => {
           headerStyle: {
             backgroundColor: '#000000',
           },
-          headerRight: () => (
-            <>
-              <Pressable
-                onPress={() => router.push('/search')}
-                style={({ pressed }) => ({
-                  opacity: pressed ? 0.5 : 1,
-                  marginRight: 15,
-                })}
-              >
-                <Ionicons name="search" size={24} color="#ffffff" />
-              </Pressable>
-              <Pressable
-                onPress={() => router.push('/setting')}
-                style={({ pressed }) => ({
-                  opacity: pressed ? 0.5 : 1,
-                  marginRight: 15,
-                })}
-              >
-                <Ionicons name="ellipsis-vertical" size={20} color="#ffffff" />
-              </Pressable>
-            </>
-          ),
+          headerRight: () => (<HeadBar/>),
         }}
       />
       <Tabs.Screen
@@ -197,8 +158,9 @@ const TabTwo = () => {
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="favorite" size={size} color={color} />
           ),
-          headerShown: false,
-          headerTitle: 'Saved Videos',
+          headerShown: true,
+          headerTitle: 'Liked Mezmurs',
+          headerRight: () => (<HeadBar/>),
         }}
       />
       <Tabs.Screen
@@ -208,20 +170,22 @@ const TabTwo = () => {
           tabBarIcon: ({ color, size }) => (
             <Feather name="plus-square" size={size} color={color} />
           ),
-          headerShown: false,
-          headerTitle: 'Create Post',
+          headerShown: true,
+          headerTitle: 'Post New Mezmur',
           tabBarButton: undefined,
+          headerRight: () => (<HeadBar/>),
         }}
       />
       <Tabs.Screen
         name="download"
         options={{
-          title: 'Downloads',
+          title: 'Download',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="download" size={size} color={color} />
           ),
-          headerShown: false,
-          headerTitle: 'Downloads',
+          headerShown: true,
+          headerTitle: 'Downloaded Mezmurs',
+          headerRight: () => (<HeadBar/>),
         }}
       />
       <Tabs.Screen
@@ -231,9 +195,10 @@ const TabTwo = () => {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" size={size} color={color} />
           ),
-          headerShown: false,
+          headerShown: true,
           headerTitle: 'My Profile',
           tabBarButton: undefined,
+          headerRight: () => (<HeadBar/>),
         }}
       />
     </Tabs>

@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useRef, ReactNode } from 'react';
 import { Audio } from 'expo-av';
-import { Alert } from 'react-native';
 
 interface AudioContextType {
   currentAudio: Audio.Sound | null;
@@ -22,9 +21,13 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     try {
       // Stop current audio if playing
       if (currentAudio) {
-        await currentAudio.stopAsync();
-        await currentAudio.unloadAsync();
-        setCurrentAudio(null);
+        try {
+          await currentAudio.stopAsync();
+          await currentAudio.unloadAsync();
+          setCurrentAudio(null);
+        } catch (error) {
+          console.log(error);          
+        }
       }
 
       if (!audioUrl) return;
@@ -45,17 +48,20 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsPlaying(true);
     } catch (err) {
       console.error('Error while playing sound:', err);
-      Alert.alert('Playback Error', 'Unable to play the audio. Please try again.');
     }
   };
 
   const stopSound = async () => {
     if (currentAudio) {
-      await currentAudio.stopAsync();
-      await currentAudio.unloadAsync();
-      setCurrentAudio(null);
-      currentAudioUrlRef.current = null;
-      setIsPlaying(false);
+      try {
+        await currentAudio.stopAsync();
+        await currentAudio.unloadAsync();
+        setCurrentAudio(null);
+        currentAudioUrlRef.current = null;
+        setIsPlaying(false);
+      } catch (error) {
+        console.log(error);        
+      }
     }
   };
 
@@ -75,7 +81,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
     } catch (err) {
       console.error('Audio toggle error:', err);
-      Alert.alert('Playback Error', 'Unable to toggle audio playback. Please try again.');
     }
   };
 

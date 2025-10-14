@@ -1,8 +1,9 @@
 import React from 'react';
-import { Stack } from 'expo-router';
+import { Link, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { AudioProvider } from '@/contexts/AudioContext';
+import { MaterialIcons } from "@expo/vector-icons";
 
 const Screens = () => {
   const { token } = useAuth();
@@ -54,6 +55,11 @@ const Screens = () => {
           options={{
             title: 'Login',
             headerBackTitle: 'Back',
+            headerLeft: () => (
+              <Link href="/">
+                <MaterialIcons name='arrow-back' color="#fff" size={32} style={{padding: 8, marginLeft: 4}} />
+              </Link>
+            )
           }} 
         />
         {token && <Stack.Screen 

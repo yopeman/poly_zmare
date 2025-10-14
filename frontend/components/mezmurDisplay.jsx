@@ -1,22 +1,31 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { 
   View, 
   Text, 
   StyleSheet, 
   Dimensions, 
   Image, 
-  TouchableOpacity 
+  TouchableOpacity
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
-import MenuOptions from './menuOptions';
+import { useFocusEffect } from 'expo-router';
 import LikeButton from '@/components/likeButton';
 import DownloadButton from '@/components/downloadButton';
 import SavedToPublicFolderButton from '@/components/savedToPublicFolderButton';
+import { useAudio } from '@/contexts/AudioContext';
 
 const { height, width } = Dimensions.get('window');
 
-export default function MezmurDisplay({ item, toggleSound = () => {}, isPlaying = false }) {  
+export default function MezmurDisplay({ item, toggleSound = () => {}, isPlaying = false }) {
+  const { stopSound } = useAudio();
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        stopSound();
+      };
+    }, [])
+  );
+
   return (
     <View style={[styles.card, { height }]}>
       {/* Background Image or Content */}
@@ -44,29 +53,14 @@ export default function MezmurDisplay({ item, toggleSound = () => {}, isPlaying 
             </Text>
           </View>
 
-          <View>
-            <View style={styles.menuBar}>
-              {/* Search Button */}
-              <Link href={'/search'}>
-                <MaterialIcons 
-                  name={'search'} 
-                  size={32}
-                  color="#fff" 
-                />
-              </Link>
-              {/* Menu Options */}
-              <MenuOptions />
-            </View>
-
-            {/* Play/Pause Button */}
-            <TouchableOpacity style={styles.playButton} onPress={toggleSound}>
-              <MaterialIcons 
-                name={isPlaying ? 'pause' : 'play-arrow'} 
-                size={32} 
-                color="#fff" 
-              />
-            </TouchableOpacity>
-          </View>
+          {/* Play/Pause Button */}
+          <TouchableOpacity style={styles.playButton} onPress={toggleSound}>
+            <MaterialIcons 
+              name={isPlaying ? 'pause' : 'play-arrow'} 
+              size={32} 
+              color="#fff" 
+            />
+          </TouchableOpacity>
         </View>
 
         {/* Poem Content */}
