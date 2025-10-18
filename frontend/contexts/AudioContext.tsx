@@ -19,7 +19,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const playSound = async (audioUrl: string) => {
     try {
-      // Stop current audio if playing
       if (currentAudio) {
         try {
           await currentAudio.stopAsync();
@@ -66,6 +65,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   };
 
   const toggleSound = async () => {
+    console.log(currentAudio);
     try {
       if (!currentAudio) return;
 
@@ -91,7 +91,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         currentAudio.unloadAsync();
       }
     };
-  }, []);
+  }, [currentAudio]);
 
   return (
     <AudioContext.Provider

@@ -212,7 +212,7 @@ export const isDownloadMezmur = async (mezmur) => {
   if (!mezmur?._id) return false;
   try {
     const downloadMezmurs = await loadDownloadMezmurs();
-    return downloadMezmurs.some((m) => m._id === mezmur._id);
+    return downloadMezmurs?.some((m) => m._id === mezmur._id);
   } catch (error) {
     console.error('❌ Failed to check mezmur existence:', error);
     return false;
