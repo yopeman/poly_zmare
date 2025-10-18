@@ -359,7 +359,7 @@ const MezmurManagementScreen: React.FC = () => {
         <TextInput
           style={styles.searchInput}
           placeholder="Search mezmur..."
-          placeholderTextColor="#888"
+          placeholderTextColor="gray"
           value={query}
           onChangeText={setQuery}
           onSubmitEditing={() => handleSearch(1)}
@@ -431,7 +431,7 @@ const MezmurManagementScreen: React.FC = () => {
           ListFooterComponent={renderFooter}
           refreshControl={
             <RefreshControl
-              refreshing={refreshing}
+              refreshing={loading}
               onRefresh={handleRefresh}
               colors={["#ab8bff"]}
               tintColor="#ab8bff"

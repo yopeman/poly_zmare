@@ -1,39 +1,49 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { 
   View, 
   Text, 
   StyleSheet, 
   Dimensions, 
   Image, 
-  TouchableOpacity 
+  TouchableOpacity
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
-import MenuOptions from './menuOptions';
 import LikeButton from '@/components/likeButton';
 import DownloadButton from '@/components/downloadButton';
 import SavedToPublicFolderButton from '@/components/savedToPublicFolderButton';
+import { useAudio } from '@/contexts/AudioContext';
 
 const { height, width } = Dimensions.get('window');
 
-export default function MezmurDisplay({ item, toggleSound = () => {}, isPlaying = false }) {  
+export default function MezmurDisplay({ item, isCurrent = false }) {
+  const { playSound, toggleSound, isPlaying, stopSound } = useAudio();
+  useEffect(() => {
+    // console.log(isCurrent);      
+
+    const timeout = setTimeout(() => {
+      if (isCurrent) {
+        playSound(item.audioUrl);
+        console.log('play');        
+      } else if (isPlaying) {
+        stopSound();
+        console.log('stop');    
+      }
+    }, 150);
+    return () => clearTimeout(timeout);
+  }, [isCurrent]);
+
   return (
     <View style={[styles.card, { height }]}>
-      {/* Background Image or Content */}
         {item.poemType === 'image' && (
           <Image
             source={{ uri: item.poemContent }}
             style={styles.backgroundImage}
             blurRadius={2}
           />
-        )}      
-
-      {/* Dark overlay for better text readability */}
+        )}
       <View style={styles.overlay} />
 
-      {/* Main Content */}
       <View style={styles.content}>
-        {/* Top Bar - Title and Author */}
         <View style={styles.topBar}>
           <View style={styles.titleContainer}>
             <Text style={styles.title} numberOfLines={1}>
@@ -44,32 +54,15 @@ export default function MezmurDisplay({ item, toggleSound = () => {}, isPlaying 
             </Text>
           </View>
 
-          <View>
-            <View style={styles.menuBar}>
-              {/* Search Button */}
-              <Link href={'/search'}>
-                <MaterialIcons 
-                  name={'search'} 
-                  size={32}
-                  color="#fff" 
-                />
-              </Link>
-              {/* Menu Options */}
-              <MenuOptions />
-            </View>
-
-            {/* Play/Pause Button */}
-            <TouchableOpacity style={styles.playButton} onPress={toggleSound}>
-              <MaterialIcons 
-                name={isPlaying ? 'pause' : 'play-arrow'} 
-                size={32} 
-                color="#fff" 
-              />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity style={styles.playButton} onPress={(toggleSound)}>
+            <MaterialIcons 
+              name={isPlaying ? 'pause' : 'play-arrow'} 
+              size={32} 
+              color="#fff" 
+            />
+          </TouchableOpacity>
         </View>
 
-        {/* Poem Content */}
         <TouchableOpacity style={styles.poemContainer} onPress={toggleSound}>
           {item.poemType !== 'image' && (
             <Text style={styles.poemContent} numberOfLines={10}>
@@ -78,19 +71,12 @@ export default function MezmurDisplay({ item, toggleSound = () => {}, isPlaying 
           )}
         </TouchableOpacity>
 
-        {/* Side Action Bar */}
         <View style={styles.sideBar}>
-
-          {/* Like Button */}
           <LikeButton item={item} />
-          {/* Download Button */}
           <DownloadButton item={item} />
-          {/* Saved To Public Folder Button */}
           <SavedToPublicFolderButton item={item} />
-
         </View>
 
-        {/* Bottom Description */}
         <View style={styles.bottomBar}>
           <Text style={styles.description} numberOfLines={2}>
             {item.description || `${item.title} by ${item.zemary}`}

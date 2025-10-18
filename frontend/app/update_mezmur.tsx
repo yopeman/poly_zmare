@@ -221,11 +221,12 @@ const handleDelete = async () => {
 
 return (
     <View style={{ flex: 1, padding: 20, backgroundColor: "#fff" }}>
-      <Text style={{ fontSize: 22, fontWeight: "bold", marginBottom: 20 }}>
+      <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 8 }}>
         Update Mezmur
       </Text>
       <TextInput
         placeholder="Title"
+          placeholderTextColor="gray"
         value={title}
         onChangeText={setTitle}
         style={{ 
@@ -239,6 +240,7 @@ return (
 
       <TextInput
         placeholder="Zemary"
+          placeholderTextColor="gray"
         value={zemary}
         onChangeText={setZemary}
         style={{ 
@@ -296,6 +298,7 @@ return (
       {poemType === "markdown" ? (
         <TextInput
           placeholder="Enter poem content..."
+          placeholderTextColor="gray"
           multiline
           value={poemContent}
           onChangeText={setPoemContent}
@@ -303,7 +306,7 @@ return (
             borderWidth: 1,
             borderColor: "#ddd",
             padding: 10,
-            height: height,
+            height: 150,
             borderRadius: 6,
             marginBottom: 10,
             textAlignVertical: "top",

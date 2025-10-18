@@ -350,7 +350,7 @@ const SearchScreen: React.FC = () => {
         <TextInput
           style={styles.searchInput}
           placeholder="Search mezmur..."
-          placeholderTextColor="#888"
+          placeholderTextColor="gray"
           value={query}
           onChangeText={setQuery}
           onSubmitEditing={() => handleSearch(1)}
@@ -422,7 +422,7 @@ const SearchScreen: React.FC = () => {
           ListFooterComponent={renderFooter}
           refreshControl={
             <RefreshControl
-              refreshing={refreshing}
+              refreshing={loading}
               onRefresh={handleRefresh}
               colors={["#ab8bff"]}
               tintColor="#ab8bff"

@@ -251,6 +251,7 @@ export default function AdminManagement() {
           <TextInput
             style={[styles.input, errors.username && styles.inputError]}
             placeholder="Username"
+          placeholderTextColor="gray"
             value={formData.username}
             onChangeText={(text) => setFormData({ ...formData, username: text })}
             autoCapitalize="none"
@@ -260,6 +261,7 @@ export default function AdminManagement() {
           <TextInput
             style={[styles.input, errors.email && styles.inputError]}
             placeholder="Email"
+          placeholderTextColor="gray"
             value={formData.email}
             onChangeText={(text) => setFormData({ ...formData, email: text })}
             keyboardType="email-address"
@@ -270,6 +272,7 @@ export default function AdminManagement() {
           <TextInput
             style={[styles.input, errors.password && styles.inputError]}
             placeholder="New Password (leave empty to keep current)"
+          placeholderTextColor="gray"
             value={formData.password}
             onChangeText={(text) => setFormData({ ...formData, password: text })}
             secureTextEntry
@@ -279,10 +282,10 @@ export default function AdminManagement() {
           
           <View style={styles.buttonRow}>
             <TouchableOpacity style={styles.saveButton} onPress={handleUpdate}>
-              <Text style={styles.buttonText}>💾 Save</Text>
+              <Text style={styles.buttonText}> Save</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.cancelButton} onPress={handleCancelEdit}>
-              <Text style={styles.buttonText}>✖ Cancel</Text>
+              <Text style={styles.buttonText}> Cancel</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -298,7 +301,7 @@ export default function AdminManagement() {
               style={styles.editButton} 
               onPress={() => handleEdit(item)}
             >
-              <Text style={styles.buttonText}>✏ Edit</Text>
+              <Text style={styles.buttonText}>Edit</Text>
             </TouchableOpacity>
             <TouchableOpacity 
               style={[
@@ -308,7 +311,7 @@ export default function AdminManagement() {
               onPress={() => handleDelete(item)}
               disabled={adminInfo?._id === item._id}
             >
-              <Text style={styles.buttonText}>🗑 Delete</Text>
+              <Text style={styles.buttonText}>Delete</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -327,7 +330,7 @@ export default function AdminManagement() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>👨‍💼 Admin Management</Text>
+      <Text style={styles.title}> Admin Management</Text>
       
       <FlatList
         data={admins}
@@ -337,7 +340,7 @@ export default function AdminManagement() {
         contentContainerStyle={styles.list}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
+            refreshing={loading}
             onRefresh={() => fetchAdmins(true)}
             colors={['#007AFF']}
           />
@@ -354,12 +357,10 @@ export default function AdminManagement() {
           style={styles.addButton}
           onPress={() => router.push('/RegisterAdmin')}
         >
-          <Text style={styles.addButtonText}>➕ Register New Admin</Text>
+          <Text style={styles.addButtonText}> Register New Admin</Text>
         </TouchableOpacity>
         
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-          <Text style={styles.logoutText}>🚪 Logout</Text>
-        </TouchableOpacity>
+        
       </View>
     </View>
   );

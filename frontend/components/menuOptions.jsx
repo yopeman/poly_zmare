@@ -27,7 +27,7 @@ const ThreeDotMenu = () => {
     <View style={styles.container}>
       {/* 3-dot icon */}
       <TouchableOpacity onPress={toggleModal} hitSlop={10}>
-        <MaterialIcons name="more-vert" size={28} color="#fff" />
+        <MaterialIcons name="more-vert" size={32} color="#fff" />
       </TouchableOpacity>
 
       {/* Floating menu modal */}

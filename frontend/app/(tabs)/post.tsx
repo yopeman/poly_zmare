@@ -167,11 +167,12 @@ const handleSubmit = async () => {
 
   return (
     <View style={{ flex: 1, padding: 20, backgroundColor: "#fff" }}>
-      <Text style={{ fontSize: 22, fontWeight: "bold", marginBottom: 20 }}>
-        Create Mezmur
+      <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 8 }}>
+        New Mezmur
       </Text>
       <TextInput
         placeholder="Title"
+          placeholderTextColor="gray"
         value={title}
         onChangeText={setTitle}
         style={{ 
@@ -185,6 +186,7 @@ const handleSubmit = async () => {
 
       <TextInput
         placeholder="Zemary"
+          placeholderTextColor="gray"
         value={zemary}
         onChangeText={setZemary}
         style={{ 
@@ -242,6 +244,7 @@ const handleSubmit = async () => {
       {poemType === "markdown" ? (
         <TextInput
           placeholder="Enter poem content..."
+          placeholderTextColor="gray"
           multiline
           value={poemContent}
           onChangeText={setPoemContent}
@@ -249,7 +252,7 @@ const handleSubmit = async () => {
             borderWidth: 1,
             borderColor: "#ddd",
             padding: 10,
-            height: height,
+            height: 150,
             borderRadius: 6,
             marginBottom: 10,
             textAlignVertical: "top",

@@ -30,7 +30,7 @@ export default function SavedScreen() {
   const [hasMore, setHasMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   
-  const { playSound, toggleSound, isPlaying, stopSound } = useAudio();
+  const { isPlaying, stopSound } = useAudio();
   const flatListRef = useRef<FlatList>(null);
   const { height } = Dimensions.get('window');
 
@@ -60,27 +60,21 @@ export default function SavedScreen() {
     fetchMezmurs();
   }, []);
 
-  useEffect(() => {
-    console.log(
-      mezmurs.length, 
-      currentIndex, 
-      mezmurs[currentIndex]?.audioUrl,
-      mezmurs.length > 0 && mezmurs[currentIndex]?.audioUrl ? 'play' : ''
-    );
-    
-    if (mezmurs.length > 0 && mezmurs[currentIndex]?.audioUrl) {
-      const url = mezmurs[currentIndex].audioUrl;
-      const timeout = setTimeout(() => playSound(url), 150);
-      return () => clearTimeout(timeout);
-    }
-  }, [currentIndex, mezmurs]);
-
-
   useFocusEffect(
     useCallback(() => {
       setRefreshing(true);
       return () => {
         setRefreshing(false);
+      };
+    }, [])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {        
+        (async () => {
+          await stopSound();
+        })()
       };
     }, [])
   );
@@ -152,9 +146,8 @@ export default function SavedScreen() {
         renderItem={({ item, index }) => (
           <View style={{ height: ITEM_HEIGHT }}>
             <MezmurDisplay 
-              item={item} 
-              toggleSound={toggleSound}
-              isPlaying={index === currentIndex && isPlaying}
+              item={item}
+              isCurrent={index === currentIndex}
             />
           </View>
         )}
@@ -170,7 +163,7 @@ export default function SavedScreen() {
         onEndReachedThreshold={0.3}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
+            refreshing={loading}
             onRefresh={onRefresh}
             colors={['#ff0055']}
             tintColor="#ff0055"
