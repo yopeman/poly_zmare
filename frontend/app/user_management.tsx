@@ -337,7 +337,7 @@ export default function AdminManagement() {
         contentContainerStyle={styles.list}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
+            refreshing={loading}
             onRefresh={() => fetchAdmins(true)}
             colors={['#007AFF']}
           />

@@ -422,7 +422,7 @@ const SearchScreen: React.FC = () => {
           ListFooterComponent={renderFooter}
           refreshControl={
             <RefreshControl
-              refreshing={refreshing}
+              refreshing={loading}
               onRefresh={handleRefresh}
               colors={["#ab8bff"]}
               tintColor="#ab8bff"

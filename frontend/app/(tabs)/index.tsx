@@ -29,7 +29,7 @@ export default function HomeScreen() {
   const [hasMore, setHasMore] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   
-  const { isPlaying, stopSound } = useAudio();
+  const { stopSound } = useAudio();
   const flatListRef = useRef<FlatList>(null);
   const { height } = Dimensions.get('window');
 
@@ -153,7 +153,7 @@ export default function HomeScreen() {
         onEndReachedThreshold={0.3}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
+            refreshing={loading}
             onRefresh={onRefresh}
             colors={['#ff0055']}
             tintColor="#ff0055"

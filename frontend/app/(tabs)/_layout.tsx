@@ -1,7 +1,6 @@
 import React from 'react';
-import { Tabs, useRouter } from 'expo-router';
+import { Tabs } from 'expo-router';
 import { Ionicons, MaterialIcons, Feather } from '@expo/vector-icons';
-import { Pressable } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import HeadBar from '@/components/headBar';
 

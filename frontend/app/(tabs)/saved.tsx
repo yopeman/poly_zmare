@@ -163,7 +163,7 @@ export default function SavedScreen() {
         onEndReachedThreshold={0.3}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
+            refreshing={loading}
             onRefresh={onRefresh}
             colors={['#ff0055']}
             tintColor="#ff0055"
