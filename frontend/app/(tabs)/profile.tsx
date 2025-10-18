@@ -188,11 +188,12 @@ export default function ProfilePage() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>👤 My Profile</Text>
+      <Text style={styles.title}> My Profile</Text>
 
       <TextInput
         style={styles.input}
         placeholder="Username"
+          placeholderTextColor="gray"
         value={formData.username}
         onChangeText={(text) => setFormData({ ...formData, username: text })}
       />
@@ -200,6 +201,7 @@ export default function ProfilePage() {
       <TextInput
         style={styles.input}
         placeholder="Email"
+          placeholderTextColor="gray"
         value={formData.email}
         onChangeText={(text) => setFormData({ ...formData, email: text })}
         keyboardType="email-address"
@@ -209,21 +211,22 @@ export default function ProfilePage() {
       <TextInput
         style={styles.input}
         placeholder="New Password (optional)"
+        placeholderTextColor="gray"
         secureTextEntry
         value={formData.password}
         onChangeText={(text) => setFormData({ ...formData, password: text })}
       />
 
       <TouchableOpacity style={styles.updateButton} onPress={handleUpdate}>
-        <Text style={styles.buttonText}>💾 Update Profile</Text>
+        <Text style={styles.buttonText}> Update Profile</Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
-        <Text style={styles.buttonText}>🗑 Delete Account</Text>
+        <Text style={styles.buttonText}> Delete Account</Text>
       </TouchableOpacity>
 
       <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-        <Text style={styles.logoutText}>🚪 Logout</Text>
+        <Text style={styles.logoutText}> Logout</Text>
       </TouchableOpacity>
     </View>
   );

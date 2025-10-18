@@ -60,18 +60,23 @@ export default function RegisterAdmin() {
       <TextInput
         style={styles.input}
         placeholder="Username"
+          placeholderTextColor="gray"   // <-- add this
         value={formData.username}
         onChangeText={(text) => setFormData({ ...formData, username: text })}
       />
       <TextInput
         style={styles.input}
         placeholder="Email"
+          placeholderTextColor="gray"   // <-- add this
+
         value={formData.email}
         onChangeText={(text) => setFormData({ ...formData, email: text })}
       />
       <TextInput
         style={styles.input}
         placeholder="Password"
+          placeholderTextColor="gray"   // <-- add this
+
         value={formData.password}
         onChangeText={(text) => setFormData({ ...formData, password: text })}
         secureTextEntry

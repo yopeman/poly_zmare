@@ -6,12 +6,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  TouchableWithoutFeedback,
-  Keyboard,
   Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -161,7 +158,7 @@ export default function LoginScreen() {
         console.log(data.data.admin);
         
         setToken(data.data.token);
-        setAdminInfo(data.data.admin);
+        setAdminInfo(data?.data?.admin);
 
         showAlert(
           ALERT.TITLES.LOGIN_SUCCESS,
@@ -265,7 +262,7 @@ export default function LoginScreen() {
           <TextInput
             style={styles.modalInput}
             placeholder="Email address"
-            placeholderTextColor="#aaa"
+            placeholderTextColor="gray"
             value={resetEmail}
             onChangeText={setResetEmail}
             keyboardType="email-address"
@@ -286,7 +283,7 @@ export default function LoginScreen() {
 
   return (
     <>
-      <SafeAreaView style={styles.safeArea}>
+      <View style={styles.safeArea}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardAvoiding}
@@ -300,7 +297,7 @@ export default function LoginScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Email address"
-                placeholderTextColor="#a0a0a0"
+                placeholderTextColor="gray"
                 onChangeText={(value) => updateFormData('email', value)}
                 value={formData.email}
                 autoCapitalize="none"
@@ -311,7 +308,7 @@ export default function LoginScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Password"
-                placeholderTextColor="#a0a0a0"
+                placeholderTextColor="gray"
                 onChangeText={(value) => updateFormData('password', value)}
                 value={formData.password}
                 secureTextEntry
@@ -327,7 +324,7 @@ export default function LoginScreen() {
               {renderLoginButton()}
             </View>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </View>
 
       {renderResetModal()}
     </>
