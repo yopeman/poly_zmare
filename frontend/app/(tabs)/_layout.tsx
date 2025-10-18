@@ -4,10 +4,12 @@ import { Ionicons, MaterialIcons, Feather } from '@expo/vector-icons';
 import { Pressable } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import HeadBar from '@/components/headBar';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const TabOne = () => {
   return (
     <Tabs
+    <SafeAreaView>
       screenOptions={{
         headerShown: false,
         tabBarStyle: {

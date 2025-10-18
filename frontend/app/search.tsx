@@ -350,7 +350,7 @@ const SearchScreen: React.FC = () => {
         <TextInput
           style={styles.searchInput}
           placeholder="Search mezmur..."
-          placeholderTextColor="#888"
+          placeholderTextColor="gray"
           value={query}
           onChangeText={setQuery}
           onSubmitEditing={() => handleSearch(1)}

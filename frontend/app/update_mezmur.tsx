@@ -226,6 +226,7 @@ return (
       </Text>
       <TextInput
         placeholder="Title"
+          placeholderTextColor="gray"
         value={title}
         onChangeText={setTitle}
         style={{ 
@@ -239,6 +240,7 @@ return (
 
       <TextInput
         placeholder="Zemary"
+          placeholderTextColor="gray"
         value={zemary}
         onChangeText={setZemary}
         style={{ 
@@ -296,6 +298,7 @@ return (
       {poemType === "markdown" ? (
         <TextInput
           placeholder="Enter poem content..."
+          placeholderTextColor="gray"
           multiline
           value={poemContent}
           onChangeText={setPoemContent}

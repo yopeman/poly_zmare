@@ -29,6 +29,7 @@ export default function Options() {
         setValue={setValue}
         setItems={setItems}
         placeholder="Options"
+          placeholderTextColor="gray"
       />
     </View>
   );

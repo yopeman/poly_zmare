@@ -13,6 +13,7 @@ import { useAudio } from '@/contexts/AudioContext';
 import MezmurDisplay from '@/components/mezmurDisplay';
 import { searchMezmur } from '@/scripts/fetchMezmure';
 import { useFocusEffect } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function HomeScreen() {
   type Mezmur = {
@@ -98,38 +99,38 @@ export default function HomeScreen() {
 
   if (loading && mezmurs.length === 0) {
     return (
-      <View style={styles.loadingContainer}>
+      <SafeAreaView style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#ff0055" />
         <Text style={styles.loadingText}>Loading Mezmurs...</Text>
-      </View>
+      </SafeAreaView>
     );
   }
 
   if (error && mezmurs.length === 0 && error?.status !== 404) {
     return (
-      <View style={styles.errorContainer}>
+      <SafeAreaView style={styles.errorContainer}>
         <Text style={styles.errorText}>Error loading content</Text>
         <Text style={styles.errorSubText}>{error.message}</Text>
         <Text style={styles.retryText} onPress={() => fetchMezmurs()}>
           Tap to retry
         </Text>
-      </View>
+      </SafeAreaView>
     );
   }
 
   if (mezmurs.length === 0) {
     return (
-      <View style={styles.emptyContainer}>
+      <SafeAreaView style={styles.emptyContainer}>
         <Text style={styles.emptyText}>No mezmurs available</Text>
         <Text style={styles.retryText} onPress={() => fetchMezmurs()}>
           Tap to refresh
         </Text>
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
       <FlatList
         data={mezmurs}
@@ -162,10 +163,10 @@ export default function HomeScreen() {
         ref={flatListRef}
         ListFooterComponent={
           hasMore ? (
-            <View style={styles.footer}>
+            <SafeAreaView style={styles.footer}>
               <ActivityIndicator size="large" color="#ff0055" />
               <Text style={styles.footerText}>Loading more mezmurs...</Text>
-            </View>
+            </SafeAreaView>
           ) : mezmurs.length > 8 ? (
             <View style={styles.footer}>
               <Text style={styles.footerText}>No more mezmurs</Text>
@@ -174,7 +175,7 @@ export default function HomeScreen() {
           ) : null
         }
       />
-    </View>
+    </SafeAreaView>
   );
 }
 

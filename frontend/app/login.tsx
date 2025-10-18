@@ -265,7 +265,7 @@ export default function LoginScreen() {
           <TextInput
             style={styles.modalInput}
             placeholder="Email address"
-            placeholderTextColor="#aaa"
+            placeholderTextColor="gray"
             value={resetEmail}
             onChangeText={setResetEmail}
             keyboardType="email-address"
@@ -300,7 +300,7 @@ export default function LoginScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Email address"
-                placeholderTextColor="#a0a0a0"
+                placeholderTextColor="gray"
                 onChangeText={(value) => updateFormData('email', value)}
                 value={formData.email}
                 autoCapitalize="none"
@@ -311,7 +311,7 @@ export default function LoginScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Password"
-                placeholderTextColor="#a0a0a0"
+                placeholderTextColor="gray"
                 onChangeText={(value) => updateFormData('password', value)}
                 value={formData.password}
                 secureTextEntry
