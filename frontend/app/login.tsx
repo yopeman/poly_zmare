@@ -6,12 +6,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  TouchableWithoutFeedback,
-  Keyboard,
   Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -161,7 +158,7 @@ export default function LoginScreen() {
         console.log(data.data.admin);
         
         setToken(data.data.token);
-        setAdminInfo(data.data.admin);
+        setAdminInfo(data?.data?.admin);
 
         showAlert(
           ALERT.TITLES.LOGIN_SUCCESS,
@@ -286,7 +283,7 @@ export default function LoginScreen() {
 
   return (
     <>
-      <SafeAreaView style={styles.safeArea}>
+      <View style={styles.safeArea}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardAvoiding}
@@ -327,7 +324,7 @@ export default function LoginScreen() {
               {renderLoginButton()}
             </View>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </View>
 
       {renderResetModal()}
     </>
