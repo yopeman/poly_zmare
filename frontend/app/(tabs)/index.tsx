@@ -12,6 +12,7 @@ import {
 import { useAudio } from '@/contexts/AudioContext';
 import MezmurDisplay from '@/components/mezmurDisplay';
 import { searchMezmur } from '@/scripts/fetchMezmure';
+import { useFocusEffect } from 'expo-router';
 
 export default function HomeScreen() {
   type Mezmur = {
@@ -28,12 +29,22 @@ export default function HomeScreen() {
   const [hasMore, setHasMore] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   
-  const { playSound, toggleSound, isPlaying, stopSound } = useAudio();
+  const { isPlaying, stopSound } = useAudio();
   const flatListRef = useRef<FlatList>(null);
   const { height } = Dimensions.get('window');
 
   const LIMIT = 25;
   const ITEM_HEIGHT = height * 0.95;
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {        
+        (async () => {
+          await stopSound();
+        })()
+      };
+    }, [])
+  );
 
   const onScroll = useCallback((event: any) => {
     const offsetY = event.nativeEvent.contentOffset.y;
@@ -57,23 +68,6 @@ export default function HomeScreen() {
     setError(null);
     fetchMezmurs();
   }, []);
-
-  useEffect(() => {
-    console.log(
-      mezmurs.length, 
-      currentIndex, 
-      mezmurs[currentIndex]?.audioUrl,
-      mezmurs.length > 0 && mezmurs[currentIndex]?.audioUrl ? 'play' : ''
-    );
-    
-    if (mezmurs.length > 0 && mezmurs[currentIndex]?.audioUrl) {
-      const url = mezmurs[currentIndex].audioUrl;
-      const timeout = setTimeout(() => playSound(url), 150);
-      return () => clearTimeout(timeout);
-    }
-  }, [currentIndex, mezmurs]);
-
-
 
   const fetchMezmurs = async () => {
     const mezmurResponse = await searchMezmur({
@@ -142,9 +136,8 @@ export default function HomeScreen() {
         renderItem={({ item, index }) => (
           <View style={{ height: ITEM_HEIGHT }}>
             <MezmurDisplay 
-              item={item} 
-              toggleSound={toggleSound}
-              isPlaying={index === currentIndex && isPlaying}
+              item={item}
+              isCurrent={index === currentIndex}
             />
           </View>
         )}
