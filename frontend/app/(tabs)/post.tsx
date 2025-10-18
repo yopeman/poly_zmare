@@ -106,8 +106,6 @@ export default function PostPage() {
 const handleSubmit = async () => {
   console.log("Submit button pressed - Starting validation");
 
-  // ...validation code...
-
   setLoading(true);
 
   try {
@@ -172,6 +170,7 @@ const handleSubmit = async () => {
       </Text>
       <TextInput
         placeholder="Title"
+        placeholderTextColor="gray"
         value={title}
         onChangeText={setTitle}
         style={{ 
@@ -185,6 +184,7 @@ const handleSubmit = async () => {
 
       <TextInput
         placeholder="Zemary"
+        placeholderTextColor="gray"
         value={zemary}
         onChangeText={setZemary}
         style={{ 
@@ -242,6 +242,7 @@ const handleSubmit = async () => {
       {poemType === "markdown" ? (
         <TextInput
           placeholder="Enter poem content..."
+          placeholderTextColor="gray"
           multiline
           value={poemContent}
           onChangeText={setPoemContent}

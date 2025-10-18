@@ -84,7 +84,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
 
-  // Cleanup on unmount
+
   React.useEffect(() => {
     return () => {
       if (currentAudio) {
