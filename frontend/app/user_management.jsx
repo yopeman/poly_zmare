@@ -15,41 +15,20 @@ import { useAuth } from '../contexts/AuthContext';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { BASE_URL } from "@/constants/baseurl";
 
-// Types
-interface Admin {
-  _id: string;
-  username: string;
-  email: string;
-}
-
-interface FormData {
-  username: string;
-  email: string;
-  password: string;
-}
-
-interface ApiResponse {
-  success: boolean;
-  data?: {
-    admins: Admin[];
-  };
-  message?: string;
-}
-
 export default function AdminManagement() {
   const { token, setToken, adminInfo } = useAuth();
   const router = useRouter();
 
-  const [admins, setAdmins] = useState<Admin[]>([]);
+  const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [editingAdminId, setEditingAdminId] = useState<string | null>(null);
+  const [editingAdminId, setEditingAdminId] = useState(null);
   const [formData, setFormData] = useState<FormData>({ 
     username: '', 
     email: '', 
     password: '' 
   });
-  const [errors, setErrors] = useState<Partial<FormData>>({});
+  const [errors, setErrors] = useState({});
 
   // Authentication guard
   useEffect(() => {
@@ -82,7 +61,7 @@ export default function AdminManagement() {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const data: ApiResponse = await response.json();
+      const data = await response.json();
       
       if (data.success && data.data) {
         setAdmins(data.data.admins);
@@ -98,8 +77,8 @@ export default function AdminManagement() {
     }
   };
 
-  const validateForm = (): boolean => {
-    const newErrors: Partial<FormData> = {};
+  const validateForm = () => {
+    const newErrors = {};
 
     if (!formData.username.trim()) {
       newErrors.username = 'Username is required';
@@ -120,7 +99,7 @@ export default function AdminManagement() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleEdit = (admin: Admin) => {
+  const handleEdit = (admin) => {
     setEditingAdminId(admin._id);
     setFormData({ 
       username: admin.username, 
@@ -158,7 +137,7 @@ export default function AdminManagement() {
         }
       );
 
-      const data: ApiResponse = await response.json();
+      const data = await response.json();
 
       if (data.success) {
         showAlert('Success', 'Admin updated successfully');
@@ -173,7 +152,7 @@ export default function AdminManagement() {
     }
   };
 
-  const handleDelete = async (admin: Admin) => {
+  const handleDelete = async (admin) => {
     // Prevent self-deletion
     if (adminInfo?._id === admin._id) {
       showAlert('Error', 'You cannot delete your own account');
@@ -199,7 +178,7 @@ export default function AdminManagement() {
         }
       );
 
-      const data: ApiResponse = await response.json();
+      const data = await response.json();
 
       if (data.success) {
         showAlert('Success', 'Admin deleted successfully');
@@ -214,7 +193,7 @@ export default function AdminManagement() {
   };
 
   // Helper functions for alerts
-  const showAlert = (title: string, message: string) => {
+  const showAlert = (title, message) => {
     if (Platform.OS === 'web') {
       alert(`${title}: ${message}`);
     } else {
@@ -222,7 +201,7 @@ export default function AdminManagement() {
     }
   };
 
-  const showConfirmation = (title: string, message: string): Promise<boolean> => {
+  const showConfirmation = (title, message) => {
     return new Promise((resolve) => {
       if (Platform.OS === 'web') {
         resolve(window.confirm(`${title}\n\n${message}`));
@@ -244,7 +223,7 @@ export default function AdminManagement() {
     router.replace('/login');
   };
 
-  const renderAdminItem = ({ item }: { item: Admin }) => (
+  const renderAdminItem = ({ item }) => (
     <View style={styles.card}>
       {editingAdminId === item._id ? (
         <View style={styles.editForm}>

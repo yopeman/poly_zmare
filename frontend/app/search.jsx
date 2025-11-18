@@ -23,24 +23,11 @@ import { searchMezmur } from "@/scripts/fetchMezmure";
 const { width } = Dimensions.get("window");
 const ITEM_WIDTH = (width - 48) / 2;
 
-type SearchResult = {
-  id: string;
-  title: string;
-  poemType?: "markdown" | "image";
-  poemContent?: string;
-  zemary?: string;
-};
-
-type PaginationInfo = {
-  currentPage: number;
-  hasNextPage: boolean;
-};
-
-const SearchScreen: React.FC = () => {
+const SearchScreen = () => {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [history, setHistory] = useState<string[]>([]);
+  const [results, setResults] = useState([]);
+  const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -48,13 +35,13 @@ const SearchScreen: React.FC = () => {
   const [isFocused, setIsFocused] = useState(false);
   
   // Pagination state
-  const [pagination, setPagination] = useState<PaginationInfo>({
+  const [pagination, setPagination] = useState({
     currentPage: 1,
     hasNextPage: false,
   });
 
   const borderAnim = useRef(new Animated.Value(0)).current;
-  const debounceTimer = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimer = useRef(null);
   const flatListRef = useRef<FlatList>(null);
 
   // Load search history
@@ -108,7 +95,7 @@ const SearchScreen: React.FC = () => {
   };
 
   // Save search history
-  const saveToHistory = async (term: string) => {
+  const saveToHistory = async (term) => {
     const updated = [term, ...history.filter((q) => q !== term)].slice(0, 10);
     setHistory(updated);
     try {
@@ -118,7 +105,7 @@ const SearchScreen: React.FC = () => {
     }
   };
 
-  const removeFromHistory = async (item: string) => {
+  const removeFromHistory = async (item) => {
     const updated = history.filter((q) => q !== item);
     setHistory(updated);
     await AsyncStorage.setItem("searchHistory", JSON.stringify(updated));
@@ -130,7 +117,7 @@ const SearchScreen: React.FC = () => {
   };
 
   // Search function with pagination
-  const performSearch = async (page: number, isLoadMore: boolean = false) => {
+  const performSearch = async (page, isLoadMore = false) => {
     if (!query.trim()) return;
 
     try {
@@ -189,7 +176,7 @@ const SearchScreen: React.FC = () => {
   };
 
   // Search handlers
-  const handleSearch = (page: number = 1) => {
+  const handleSearch = (page = 1) => {
     if (!query.trim()) {
       Alert.alert("Empty Search", "Please type something to search.");
       return;
@@ -222,7 +209,7 @@ const SearchScreen: React.FC = () => {
 
   // Render result item
   const renderResultItem = useCallback(
-    ({ item, index }: { item: SearchResult; index: number }) => (
+    ({ item, index }) => (
       <TouchableOpacity
         style={styles.resultBox}
         onPress={() =>
@@ -308,7 +295,7 @@ const SearchScreen: React.FC = () => {
   };
 
   // Render history item
-  const renderHistoryItem = ({ item, index }: { item: string; index: number }) => (
+  const renderHistoryItem = ({ item, index }) => (
     <View style={styles.historyItemContainer}>
       <TouchableOpacity 
         onPress={() => setQuery(item)} 

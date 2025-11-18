@@ -10,7 +10,7 @@ import { useAudio } from '@/contexts/AudioContext'; // Import the audio context
 
 export default function DetailScreen() {
   const { mezmur } = useLocalSearchParams();
-  const item = mezmur ? JSON.parse(mezmur as string) : null;
+  const item = mezmur ? JSON.parse(mezmur) : null;
 
   // Use the audio context
   const { playSound, toggleSound, isPlaying } = useAudio();

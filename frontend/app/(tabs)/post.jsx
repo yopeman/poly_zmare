@@ -12,24 +12,18 @@ import * as DocumentPicker from "expo-document-picker";
 import { Audio } from "expo-av";
 import { protectedApi } from "../../scripts/api";
 
-type FileData = {
-  uri: string;
-  name: string;
-  type: string;
-};
-
 export default function PostScreen() {
   const [title, setTitle] = useState("");
   const [zemary, setZemary] = useState("");
   const [poemType, setPoemType] = useState<"markdown" | "image">("markdown");
   const [poemContent, setPoemContent] = useState("");
-  const [image, setImage] = useState<FileData | null>(null);
-  const [audio, setAudio] = useState<FileData | null>(null);
+  const [image, setImage] = useState(null);
+  const [audio, setAudio] = useState(null);
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [loading, setLoading] = useState(false);
   const { height } = Dimensions.get('window');
 
-  const pickFile = async (fileType: "image" | "audio") => {
+  const pickFile = async (fileType) => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: fileType === "image" ? "image/*" : "audio/*",
@@ -43,7 +37,7 @@ export default function PostScreen() {
 
       if (result.assets && result.assets.length > 0) {
         const asset = result.assets[0];
-        const file: FileData = {
+        const file = {
           uri: asset.uri,
           name: asset.name || `file.${fileType === "image" ? "jpg" : "m4a"}`,
           type: asset.mimeType || (fileType === "image" ? "image/jpeg" : "audio/m4a"),
@@ -118,12 +112,12 @@ const handleSubmit = async () => {
     formData.append("poemType", poemType);
     formData.append("poemContent", poemType === "markdown" ? poemContent.trim() : "");
 
-    const makeFile = async (file: FileData) => {
+    const makeFile = async (file) => {
       if (typeof window !== "undefined" && window.File) {
         const blob = await (await fetch(file.uri)).blob();
         return new File([blob], file.name, { type: file.type });
       }
-      return file as any; 
+      return file; 
     };
 
     if (poemType === "image" && image) {
@@ -156,7 +150,7 @@ const handleSubmit = async () => {
     } else {
       Alert.alert("Error", response.data.message || "Failed to create mezmur");
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error("Upload error:", error);
     let errorMessage = error.response?.data?.message || error.message || "Failed to upload mezmur";
     Alert.alert("Upload Error", errorMessage);

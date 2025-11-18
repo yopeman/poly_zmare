@@ -9,34 +9,38 @@ import {
   StatusBar,
   RefreshControl
 } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { useAudio } from '@/contexts/AudioContext';
 import MezmurDisplay from '@/components/mezmurDisplay';
-import { fetchDownloadMezmurs } from '@/scripts/fetchMezmure';
+import { searchMezmur } from '@/scripts/fetchMezmure';
+import { useFocusEffect } from 'expo-router';
 
-export default function DownloadScreen() {
-  type Mezmur = {
-    _id: string;
-    audioUrl: string;
-    [key: string]: any;
-  };
-
+export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
-  const [mezmurs, setMezmurs] = useState<Mezmur[]>([]);
-  const [error, setError] = useState<any>(null);
+  const [mezmurs, setMezmurs] = useState([]);
+  const [error, setError] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   
-  const { isPlaying, stopSound } = useAudio();
+  const { stopSound } = useAudio();
   const flatListRef = useRef<FlatList>(null);
   const { height } = Dimensions.get('window');
 
-  const LIMIT = 5;
+  const LIMIT = 25;
   const ITEM_HEIGHT = height * 0.95;
 
-  const onScroll = useCallback((event: any) => {
+  useFocusEffect(
+    useCallback(() => {
+      return () => {        
+        (async () => {
+          await stopSound();
+        })()
+      };
+    }, [])
+  );
+
+  const onScroll = useCallback((event) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     const index = Math.round(offsetY / ITEM_HEIGHT);
 
@@ -59,43 +63,26 @@ export default function DownloadScreen() {
     fetchMezmurs();
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      setRefreshing(true);
-      return () => {
-        setRefreshing(false);
-      };
-    }, [])
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {        
-        (async () => {
-          await stopSound();
-        })()
-      };
-    }, [])
-  );
-
   const fetchMezmurs = async () => {
-    const mezmurResponse = await fetchDownloadMezmurs({
+    const mezmurResponse = await searchMezmur({
+      limit: LIMIT,
+      page,
       setLoading,
       setError
-    });   
+    });
 
     if (mezmurResponse?.data) {
       setMezmurs(prev => [...mezmurs, ...mezmurResponse?.data]);
     }
     
-    if (mezmurResponse?.data?.length < LIMIT) {
+    if (mezmurResponse?.data.length < LIMIT) {
       setHasMore(false);
     }
   }
 
   useEffect(() => {
     fetchMezmurs();
-  }, [page, refreshing]);
+  }, [page]);
 
   useEffect(() => {
     if (error?.status === 404) {

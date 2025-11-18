@@ -5,19 +5,13 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   Linking,
-  Platform,
 } from "react-native";
-
-type Props = {
-  navigation?: any;
-};
 
 const APP_VERSION = "1.0.0";
 
-export default function AboutScreen({ navigation }: Props) {
-  const handleOpenLink = async (url: string) => {
+export default function AboutScreen({ navigation }) {
+  const handleOpenLink = async (url) => {
     try {
       const supported = await Linking.canOpenURL(url);
       if (supported) await Linking.openURL(url);

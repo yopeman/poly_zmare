@@ -16,15 +16,9 @@ import { getLikedMezmurs } from '@/scripts/like';
 import { fetchLikedMezmurs } from '@/scripts/fetchMezmure';
 
 export default function SavedScreen() {
-  type Mezmur = {
-    _id: string;
-    audioUrl: string;
-    [key: string]: any;
-  };
-
   const [loading, setLoading] = useState(true);
-  const [mezmurs, setMezmurs] = useState<Mezmur[]>([]);
-  const [error, setError] = useState<any>(null);
+  const [mezmurs, setMezmurs] = useState([]);
+  const [error, setError] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -37,7 +31,7 @@ export default function SavedScreen() {
   const LIMIT = 5;
   const ITEM_HEIGHT = height * 0.95;
 
-  const onScroll = useCallback((event: any) => {
+  const onScroll = useCallback((event) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     const index = Math.round(offsetY / ITEM_HEIGHT);
 

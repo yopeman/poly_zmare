@@ -14,15 +14,9 @@ import { Audio } from "expo-av";
 import { protectedApi } from "../scripts/api";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-type FileData = {
-  uri: string;
-  name: string;
-  type: string;
-};
-
 export default function UpdateMezmurScreen() {
   const { mezmur } = useLocalSearchParams();
-  const item = mezmur ? JSON.parse(mezmur as string) : null;
+  const item = mezmur ? JSON.parse(mezmur) : null;
   
   const router = useRouter();
 
@@ -30,13 +24,13 @@ export default function UpdateMezmurScreen() {
   const [zemary, setZemary] = useState(item?.zemary || "");
   const [poemType, setPoemType] = useState<"markdown" | "image">(item?.poemType || "markdown");
   const [poemContent, setPoemContent] = useState(item?.poemContent || "");
-  const [image, setImage] = useState<FileData | null>(null);
-  const [audio, setAudio] = useState<FileData | null>(null);
+  const [image, setImage] = useState(null);
+  const [audio, setAudio] = useState(null);
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [loading, setLoading] = useState(false);
   const { height } = Dimensions.get('window');
 
-  const pickFile = async (fileType: "image" | "audio") => {
+  const pickFile = async (fileType) => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: fileType === "image" ? "image/*" : "audio/*",
@@ -50,7 +44,7 @@ export default function UpdateMezmurScreen() {
 
       if (result.assets && result.assets.length > 0) {
         const asset = result.assets[0];
-        const file: FileData = {
+        const file = {
           uri: asset.uri,
           name: asset.name || `file.${fileType === "image" ? "jpg" : "m4a"}`,
           type: asset.mimeType || (fileType === "image" ? "image/jpeg" : "audio/m4a"),
@@ -123,12 +117,12 @@ const handleUpdate = async () => {
     formData.append("poemType", poemType);
     formData.append("poemContent", poemType === "markdown" ? poemContent.trim() : "");
 
-    const makeFile = async (file: FileData) => {
+    const makeFile = async (file) => {
       if (typeof window !== "undefined" && window.File) {
         const blob = await (await fetch(file.uri)).blob();
         return new File([blob], file.name, { type: file.type });
       }
-      return file as any; 
+      return file; 
     };
 
     if (poemType === "image" && image) {
@@ -156,7 +150,7 @@ const handleUpdate = async () => {
     } else {
       Alert.alert("Error", response.data.message || "Failed to create mezmur");
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error("Upload error:", error);
     let errorMessage = error.response?.data?.message || error.message || "Failed to upload mezmur";
     Alert.alert("Upload Error", errorMessage);
@@ -170,7 +164,7 @@ const handleDelete = async () => {
   const confirmDelete =
     Platform.OS === "web"
       ? window.confirm("Are you sure you want to delete this Mezmur?")
-      : await new Promise<boolean>((resolve) => {
+      : await new Promise((resolve) => {
           Alert.alert(
             "Confirm Delete",
             "Are you sure you want to delete this Mezmur?",
@@ -206,7 +200,7 @@ const handleDelete = async () => {
         Alert.alert("Error", message);
       }
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error("Delete error:", error);
     const errorMsg = error.response?.data?.message || "Failed to delete";
     if (Platform.OS === "web") {

@@ -13,9 +13,9 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 
 export default function HelpScreen() {
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(null);
 
-  const toggleSection = (key: string) => {
+  const toggleSection = (key) => {
     setExpanded(expanded === key ? null : key);
   };
 
