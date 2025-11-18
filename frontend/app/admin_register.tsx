@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useRouter } from 'expo-router';
 import { BASE_URL } from "@/constants/baseurl";
 
-export default function RegisterAdmin() {
+export default function AdminRegister() {
   const { token } = useAuth();
   const router = useRouter();
 

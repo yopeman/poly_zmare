@@ -18,7 +18,7 @@ type FileData = {
   type: string;
 };
 
-export default function PostPage() {
+export default function PostScreen() {
   const [title, setTitle] = useState("");
   const [zemary, setZemary] = useState("");
   const [poemType, setPoemType] = useState<"markdown" | "image">("markdown");

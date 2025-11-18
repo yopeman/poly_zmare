@@ -5,7 +5,6 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { AudioProvider } from '@/contexts/AudioContext';
 import { MaterialIcons } from "@expo/vector-icons";
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Text, View } from 'react-native';
 
 const Screens = () => {
   const { token } = useAuth();
@@ -32,12 +31,18 @@ const Screens = () => {
           },
         }}
       >
+        {token ? 
         <Stack.Screen 
-          name="(tabs)" 
+          name="(tabs)"
+          options={{
+            headerShown: false,
+          }}
+        /> : <Stack.Screen 
+          name="default_tabs"
           options={{
             headerShown: false,
           }} 
-        />
+        />}
         <Stack.Screen 
           name="search" 
           options={{
@@ -45,13 +50,13 @@ const Screens = () => {
             headerBackTitle: 'Back',
           }} 
         />
-        {/* <Stack.Screen 
+        <Stack.Screen 
           name="setting" 
           options={{
             title: 'Settings',
             headerBackTitle: 'Back',
-          }} 
-        /> */}
+          }}
+        />
         <Stack.Screen 
           name="login" 
           options={{
@@ -105,7 +110,7 @@ const Screens = () => {
             headerBackTitle: 'Back',
           }} />}
         {token && <Stack.Screen
-          name="RegisterAdmin"
+          name="admin_register"
           options={{
             title: "Register New Admin",
             headerBackTitle: 'Back',

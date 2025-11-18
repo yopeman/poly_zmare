@@ -355,7 +355,7 @@ export default function AdminManagement() {
       <View style={styles.footer}>
         <TouchableOpacity
           style={styles.addButton}
-          onPress={() => router.push('/RegisterAdmin')}
+          onPress={() => router.push('/admin_register')}
         >
           <Text style={styles.addButtonText}> Register New Admin</Text>
         </TouchableOpacity>
