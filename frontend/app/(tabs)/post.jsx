@@ -15,11 +15,11 @@ import { protectedApi } from "../../scripts/api";
 export default function PostScreen() {
   const [title, setTitle] = useState("");
   const [zemary, setZemary] = useState("");
-  const [poemType, setPoemType] = useState<"markdown" | "image">("markdown");
+  const [poemType, setPoemType] = useState("markdown");
   const [poemContent, setPoemContent] = useState("");
   const [image, setImage] = useState(null);
   const [audio, setAudio] = useState(null);
-  const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const [recording, setRecording] = useState(null);
   const [loading, setLoading] = useState(false);
   const { height } = Dimensions.get('window');
 

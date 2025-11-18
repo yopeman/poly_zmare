@@ -22,11 +22,11 @@ export default function UpdateMezmurScreen() {
 
   const [title, setTitle] = useState(item?.title || "");
   const [zemary, setZemary] = useState(item?.zemary || "");
-  const [poemType, setPoemType] = useState<"markdown" | "image">(item?.poemType || "markdown");
+  const [poemType, setPoemType] = useState(item?.poemType || "markdown");
   const [poemContent, setPoemContent] = useState(item?.poemContent || "");
   const [image, setImage] = useState(null);
   const [audio, setAudio] = useState(null);
-  const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const [recording, setRecording] = useState(null);
   const [loading, setLoading] = useState(false);
   const { height } = Dimensions.get('window');
 

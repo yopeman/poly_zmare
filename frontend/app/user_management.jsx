@@ -23,7 +23,7 @@ export default function AdminManagement() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [editingAdminId, setEditingAdminId] = useState(null);
-  const [formData, setFormData] = useState<FormData>({ 
+  const [formData, setFormData] = useState({ 
     username: '', 
     email: '', 
     password: '' 

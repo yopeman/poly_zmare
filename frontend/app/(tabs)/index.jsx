@@ -24,7 +24,7 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   
   const { stopSound } = useAudio();
-  const flatListRef = useRef<FlatList>(null);
+  const flatListRef = useRef(null);
   const { height } = Dimensions.get('window');
 
   const LIMIT = 25;
