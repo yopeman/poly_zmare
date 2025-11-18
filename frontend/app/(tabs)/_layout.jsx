@@ -75,14 +75,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="download"
+        name="search"
         options={{
-          title: 'Download',
+          title: 'Search',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="download" size={size} color={color} />
+            <MaterialIcons name="search" size={size} color={color} />
           ),
           headerShown: true,
-          headerTitle: 'Downloaded Mezmurs',
+          headerTitle: 'Search Mezmurs',
           headerRight: () => (<HeadBar/>),
         }}
       />

@@ -30,7 +30,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="home"
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
@@ -50,7 +50,19 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="saved"
+        name="search2"
+        options={{
+          title: 'Search',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name="search" size={size} color={color} />
+          ),
+          headerShown: true,
+          headerTitle: 'Search Mezmurs',
+          headerRight: () => (<HeadBar/>),
+        }}
+      />
+      <Tabs.Screen
+        name="saved2"
         options={{
           title: 'Liked',
           tabBarIcon: ({ color, size }) => (
@@ -58,18 +70,6 @@ export default function TabsLayout() {
           ),
           headerShown: true,
           headerTitle: 'Liked Mezmurs',
-          headerRight: () => (<HeadBar/>),
-        }}
-      />
-      <Tabs.Screen
-        name="download"
-        options={{
-          title: 'Download',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="download" size={size} color={color} />
-          ),
-          headerShown: true,
-          headerTitle: 'Downloaded Mezmurs',
           headerRight: () => (<HeadBar/>),
         }}
       />

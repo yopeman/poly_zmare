@@ -31,16 +31,16 @@ const Screens = () => {
           },
         }}
       >
-        {token ? 
-        <Stack.Screen 
+        {!token ? 
+        <Stack.Screen
           name="(tabs)"
           options={{
-            headerShown: false,
+            // headerShown: false,
           }}
         /> : <Stack.Screen 
           name="default_tabs"
           options={{
-            headerShown: false,
+            // headerShown: false,
           }} 
         />}
         <Stack.Screen 
