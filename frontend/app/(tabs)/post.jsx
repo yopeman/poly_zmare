@@ -11,8 +11,19 @@ import {
 import * as DocumentPicker from "expo-document-picker";
 import { Audio } from "expo-av";
 import { protectedApi } from "../../scripts/api";
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from 'expo-router';
 
 export default function PostScreen() {
+  const { token } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!token) {
+      router.replace('/login');
+    }
+  }, [token]);
+
   const [title, setTitle] = useState("");
   const [zemary, setZemary] = useState("");
   const [poemType, setPoemType] = useState("markdown");

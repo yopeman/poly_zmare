@@ -32,7 +32,7 @@ const LikeButton = ({ item }) => {
         size={32} 
         color={liked ? "#f05" : "#fff"} 
       />
-      <Text style={styles.actionText}>{liked ? "Liked" : "Like"}</Text>
+      {/* <Text style={styles.actionText}>{liked ? "Liked" : "Like"}</Text> */}
     </TouchableOpacity>
   );
 };

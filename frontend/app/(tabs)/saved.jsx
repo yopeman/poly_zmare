@@ -25,7 +25,7 @@ export default function SavedScreen() {
   const [refreshing, setRefreshing] = useState(false);
   
   const { isPlaying, stopSound } = useAudio();
-  const flatListRef = useRef<FlatList>(null);
+  const flatListRef = useRef(null);
   const { height } = Dimensions.get('window');
 
   const LIMIT = 5;

@@ -32,7 +32,7 @@ const DownloadButton = ({ item }) => {
         size={32} 
         color={download ? "#f05" : "#fff"} 
       />
-      <Text style={styles.actionText}>{download ? "downloaded" : "download"}</Text>
+      {/* <Text style={styles.actionText}>{download ? "downloaded" : "download"}</Text> */}
     </TouchableOpacity>
   );
 };

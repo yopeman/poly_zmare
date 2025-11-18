@@ -51,7 +51,7 @@ const MezmurManagementScreen = () => {
 
   const borderAnim = useRef(new Animated.Value(0)).current;
   const debounceTimer = useRef(null);
-  const flatListRef = useRef<FlatList>(null);
+  const flatListRef = useRef(null);
 
   // Load search history
   useEffect(() => {

@@ -74,7 +74,7 @@ export default function MezmurDisplay({ item, isCurrent = false }) {
         <View style={styles.sideBar}>
           <LikeButton item={item} />
           <DownloadButton item={item} />
-          <SavedToPublicFolderButton item={item} />
+          {/* <SavedToPublicFolderButton item={item} /> */}
         </View>
 
         <View style={styles.bottomBar}>
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   sideBar: {
     position: 'absolute',
     right: 20,
-    bottom: 120,
+    bottom: height * 0.35,
     alignItems: 'center',
   },
   profileButton: {
