@@ -59,11 +59,6 @@ const Screens = () => {
             title: 'Login',
             headerBackTitle: 'Back',
             headerShown: true,
-            headerLeft: () => (
-              <Link href="/">
-                <MaterialIcons name='arrow-back' color="#fff" size={32} style={{padding: 8, marginLeft: 4}} />
-              </Link>
-            )
           }} 
         />
         {token && <Stack.Screen 

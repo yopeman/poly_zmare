@@ -10,10 +10,15 @@ import {
   ActivityIndicator,
   Platform,
   RefreshControl,
+  Animated,
+  Dimensions,
 } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from '../contexts/AuthContext';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { BASE_URL } from "@/constants/baseurl";
+
+const { width } = Dimensions.get('window');
 
 export default function AdminManagement() {
   const { token, setToken, adminInfo } = useAuth();
@@ -29,6 +34,18 @@ export default function AdminManagement() {
     password: '' 
   });
   const [errors, setErrors] = useState({});
+
+  // Animation values
+  const fadeAnim = useState(new Animated.Value(0))[0];
+
+  useEffect(() => {
+    // Entrance animation
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 600,
+      useNativeDriver: true,
+    }).start();
+  }, []);
 
   // Authentication guard
   useEffect(() => {
@@ -230,7 +247,7 @@ export default function AdminManagement() {
           <TextInput
             style={[styles.input, errors.username && styles.inputError]}
             placeholder="Username"
-          placeholderTextColor="gray"
+            placeholderTextColor="#71717a"
             value={formData.username}
             onChangeText={(text) => setFormData({ ...formData, username: text })}
             autoCapitalize="none"
@@ -240,7 +257,7 @@ export default function AdminManagement() {
           <TextInput
             style={[styles.input, errors.email && styles.inputError]}
             placeholder="Email"
-          placeholderTextColor="gray"
+            placeholderTextColor="#71717a"
             value={formData.email}
             onChangeText={(text) => setFormData({ ...formData, email: text })}
             keyboardType="email-address"
@@ -251,7 +268,7 @@ export default function AdminManagement() {
           <TextInput
             style={[styles.input, errors.password && styles.inputError]}
             placeholder="New Password (leave empty to keep current)"
-          placeholderTextColor="gray"
+            placeholderTextColor="#71717a"
             value={formData.password}
             onChangeText={(text) => setFormData({ ...formData, password: text })}
             secureTextEntry
@@ -261,25 +278,35 @@ export default function AdminManagement() {
           
           <View style={styles.buttonRow}>
             <TouchableOpacity style={styles.saveButton} onPress={handleUpdate}>
-              <Text style={styles.buttonText}> Save</Text>
+              <Ionicons name="checkmark" size={16} color="#fff" />
+              <Text style={styles.buttonText}>Save</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.cancelButton} onPress={handleCancelEdit}>
-              <Text style={styles.buttonText}> Cancel</Text>
+              <Ionicons name="close" size={16} color="#fff" />
+              <Text style={styles.buttonText}>Cancel</Text>
             </TouchableOpacity>
           </View>
         </View>
       ) : (
         <View>
-          <Text style={styles.adminName}>{item.username}</Text>
-          <Text style={styles.adminEmail}>{item.email}</Text>
-          {adminInfo?._id === item._id && (
-            <Text style={styles.currentUserBadge}>Current User</Text>
-          )}
+          <View style={styles.adminHeader}>
+            <View style={styles.adminInfo}>
+              <Text style={styles.adminName}>{item.username}</Text>
+              <Text style={styles.adminEmail}>{item.email}</Text>
+            </View>
+            {adminInfo?._id === item._id && (
+              <View style={styles.currentUserBadge}>
+                <Ionicons name="person" size={12} color="#3b82f6" />
+                <Text style={styles.currentUserText}>You</Text>
+              </View>
+            )}
+          </View>
           <View style={styles.buttonRow}>
             <TouchableOpacity 
               style={styles.editButton} 
               onPress={() => handleEdit(item)}
             >
+              <Ionicons name="create" size={16} color="#fff" />
               <Text style={styles.buttonText}>Edit</Text>
             </TouchableOpacity>
             <TouchableOpacity 
@@ -290,6 +317,7 @@ export default function AdminManagement() {
               onPress={() => handleDelete(item)}
               disabled={adminInfo?._id === item._id}
             >
+              <Ionicons name="trash" size={16} color="#fff" />
               <Text style={styles.buttonText}>Delete</Text>
             </TouchableOpacity>
           </View>
@@ -301,16 +329,26 @@ export default function AdminManagement() {
   if (loading) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#007AFF" />
+        <ActivityIndicator size="large" color="#3b82f6" />
         <Text style={styles.loadingText}>Loading admins...</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}> Admin Management</Text>
-      
+    <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.headerContent}>
+          <View style={styles.headerIcon}>
+            <Ionicons name="shield-checkmark" size={32} color="#3b82f6" />
+          </View>
+          <Text style={styles.title}>Admin Management</Text>
+          <Text style={styles.subtitle}>Manage administrator accounts and permissions</Text>
+        </View>
+      </View>
+
+      {/* Admin List */}
       <FlatList
         data={admins}
         keyExtractor={(item) => item._id}
@@ -319,186 +357,282 @@ export default function AdminManagement() {
         contentContainerStyle={styles.list}
         refreshControl={
           <RefreshControl
-            refreshing={loading}
+            refreshing={refreshing}
             onRefresh={() => fetchAdmins(true)}
-            colors={['#007AFF']}
+            colors={['#3b82f6']}
+            tintColor="#3b82f6"
+            progressBackgroundColor="#1a1a1a"
           />
         }
         ListEmptyComponent={
           <View style={styles.emptyState}>
-            <Text style={styles.emptyStateText}>No admins found</Text>
+            <Ionicons name="people-outline" size={64} color="#374151" />
+            <Text style={styles.emptyStateTitle}>No Admins Found</Text>
+            <Text style={styles.emptyStateText}>
+              Get started by registering a new administrator
+            </Text>
           </View>
         }
       />
 
+      {/* Action Buttons */}
       <View style={styles.footer}>
         <TouchableOpacity
-          style={styles.addButton}
+          style={styles.primaryButton}
           onPress={() => router.push('/admin_register')}
         >
-          <Text style={styles.addButtonText}> Register New Admin</Text>
+          <Ionicons name="person-add" size={20} color="#000" />
+          <Text style={styles.primaryButtonText}>Register New Admin</Text>
         </TouchableOpacity>
-        
-        
+
+        {/* <TouchableOpacity
+          style={styles.secondaryButton}
+          onPress={handleLogout}
+        >
+          <Ionicons name="log-out" size={20} color="#9ca3af" />
+          <Text style={styles.secondaryButtonText}>Logout</Text>
+        </TouchableOpacity> */}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: '#000',
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f7fa',
+    backgroundColor: '#000',
   },
   loadingText: {
-    marginTop: 12,
+    marginTop: 16,
     fontSize: 16,
-    color: '#666',
+    color: '#d1d5db',
+    fontWeight: '500',
+  },
+  header: {
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1a1a1a',
+  },
+  headerContent: {
+    alignItems: 'center',
+  },
+  headerIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#1a1a1a',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#fff',
+    marginBottom: 8,
     textAlign: 'center',
-    color: '#1A237E',
-    marginVertical: 16,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#9ca3af',
+    textAlign: 'center',
   },
   list: {
-    paddingBottom: 16,
+    padding: 16,
+    paddingBottom: 120,
   },
   card: {
     flex: 1,
     margin: 8,
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: '#fff',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
+    padding: 20,
+    borderRadius: 16,
+    backgroundColor: '#1a1a1a',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
   },
   editForm: {
     flex: 1,
   },
+  adminHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  adminInfo: {
+    flex: 1,
+  },
   adminName: {
     fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
+    fontWeight: '700',
+    color: '#fff',
     marginBottom: 4,
   },
   adminEmail: {
     fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
+    color: '#9ca3af',
   },
   currentUserBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.3)',
+  },
+  currentUserText: {
     fontSize: 12,
-    color: '#007AFF',
-    fontWeight: '500',
-    marginBottom: 8,
+    color: '#3b82f6',
+    fontWeight: '600',
+    marginLeft: 4,
   },
   buttonRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 12,
+    gap: 8,
   },
   editButton: {
     flex: 1,
-    backgroundColor: '#4CAF50',
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginRight: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#10b981',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    gap: 6,
   },
   deleteButton: {
     flex: 1,
-    backgroundColor: '#E53935',
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginLeft: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ef4444',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    gap: 6,
   },
   disabledButton: {
-    backgroundColor: '#9E9E9E',
+    backgroundColor: '#374151',
     opacity: 0.6,
   },
   saveButton: {
     flex: 1,
-    backgroundColor: '#007AFF',
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginRight: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#3b82f6',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    gap: 6,
   },
   cancelButton: {
     flex: 1,
-    backgroundColor: '#9E9E9E',
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginLeft: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#6b7280',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    gap: 6,
   },
   buttonText: {
     color: '#fff',
-    textAlign: 'center',
     fontWeight: '600',
     fontSize: 14,
   },
   input: {
-    backgroundColor: '#F8F9FA',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
+    backgroundColor: '#111827',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 16,
+    color: '#fff',
     borderWidth: 1,
-    borderColor: '#E1E5E9',
-    marginBottom: 8,
+    borderColor: '#2a2a2a',
+    marginBottom: 12,
   },
   inputError: {
-    borderColor: '#E53935',
+    borderColor: '#ef4444',
   },
   errorText: {
-    color: '#E53935',
+    color: '#ef4444',
     fontSize: 12,
     marginBottom: 8,
     marginLeft: 4,
   },
   footer: {
-    gap: 12,
-    paddingTop: 8,
-  },
-  addButton: {
-    backgroundColor: '#1976D2',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: '#000',
     padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
+    paddingBottom: 32,
+    borderTopWidth: 1,
+    borderTopColor: '#1a1a1a',
+    gap: 12,
   },
-  addButtonText: {
-    color: '#fff',
+  primaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 14,
+    gap: 8,
+  },
+  primaryButtonText: {
+    color: '#000',
     fontWeight: '700',
     fontSize: 16,
   },
-  logoutButton: {
-    backgroundColor: '#757575',
-    padding: 14,
-    borderRadius: 8,
+  secondaryButton: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#374151',
+    gap: 8,
   },
-  logoutText: {
-    color: '#fff',
-    fontWeight: '700',
+  secondaryButtonText: {
+    color: '#9ca3af',
+    fontWeight: '600',
     fontSize: 16,
   },
   emptyState: {
     alignItems: 'center',
-    padding: 32,
+    padding: 40,
+    paddingVertical: 80,
+  },
+  emptyStateTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#fff',
+    marginTop: 16,
+    marginBottom: 8,
   },
   emptyStateText: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: 14,
+    color: '#9ca3af',
     textAlign: 'center',
+    lineHeight: 20,
   },
 });
