@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { Audio } from "expo-av";
+import * as FileSystem from 'expo-file-system';
 import { protectedApi } from "../../scripts/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from 'expo-router';
@@ -108,68 +109,85 @@ export default function PostScreen() {
       Alert.alert("Error", "Failed to stop recording");
     }
   };
-const handleSubmit = async () => {
-  console.log("Submit button pressed - Starting validation");
 
-  // ...validation code...
+  const handleSubmit = async () => {
+    console.log("Submit button pressed - Starting validation");
 
-  setLoading(true);
+    // Validation
+    if (!title.trim()) {
+      Alert.alert("Error", "Please enter a title");
+      return;
+    }
+    if (!zemary.trim()) {
+      Alert.alert("Error", "Please enter zemary");
+      return;
+    }
+    if (poemType === "markdown" && !poemContent.trim()) {
+      Alert.alert("Error", "Please enter poem content");
+      return;
+    }
+    if (poemType === "image" && !image) {
+      Alert.alert("Error", "Please select an image");
+      return;
+    }
 
-  try {
-    const formData = new FormData();
+    setLoading(true);
 
-    formData.append("title", title.trim());
-    formData.append("zemary", zemary.trim());
-    formData.append("poemType", poemType);
-    formData.append("poemContent", poemType === "markdown" ? poemContent.trim() : "");
+    try {
+      const formData = new FormData();
 
-    const makeFile = async (file) => {
-      if (typeof window !== "undefined" && window.File) {
-        const blob = await (await fetch(file.uri)).blob();
-        return new File([blob], file.name, { type: file.type });
+      formData.append("title", title.trim());
+      formData.append("zemary", zemary.trim());
+      formData.append("poemType", poemType);
+      formData.append("poemContent", poemType === "markdown" ? poemContent.trim() : "");
+
+      // For React Native, we can append files directly using the file objects
+      if (poemType === "image" && image) {
+        formData.append("image", {
+          uri: image.uri,
+          type: image.type,
+          name: image.name,
+        });
+        console.log("Added image:", image.name);
       }
-      return file; 
-    };
 
-    if (poemType === "image" && image) {
-      const img = await makeFile(image); 
-      formData.append("image", img);
-      console.log("Added image:", image.name);
+      if (audio) {
+        formData.append("audio", {
+          uri: audio.uri,
+          type: audio.type,
+          name: audio.name,
+        });
+        console.log("Added audio:", audio.name);
+      }
+
+      const response = await protectedApi.post("/api/mezmurs", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      console.log("Response received:", response.data);
+
+      if (response.data.success) {
+        Alert.alert("Success", "Mezmur uploaded successfully!");
+        setTitle("");
+        setZemary("");
+        setPoemContent("");
+        setImage(null);
+        setAudio(null);
+      } else {
+        Alert.alert("Error", response.data.message || "Failed to create mezmur");
+      }
+    } catch (error) {
+      console.error("Upload error:", error);
+      let errorMessage = error.response?.data?.message || error.message || "Failed to upload mezmur";
+      Alert.alert("Upload Error", errorMessage);
+    } finally {
+      setLoading(false);
     }
+  };
 
-    if (audio) {
-      const aud = await makeFile(audio); 
-      formData.append("audio", aud);
-      console.log("Added audio:", audio.name);
-    }
-
-    const response = await protectedApi.post("/api/mezmurs", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
-    console.log("Response received:", response.data);
-
-    if (response.data.success) {
-      Alert.alert("Success", "Mezmur uploaded successfully!");
-      setTitle("");
-      setZemary("");
-      setPoemContent("");
-      setImage(null);
-      setAudio(null);
-    } else {
-      Alert.alert("Error", response.data.message || "Failed to create mezmur");
-    }
-  } catch (error) {
-    console.error("Upload error:", error);
-    let errorMessage = error.response?.data?.message || error.message || "Failed to upload mezmur";
-    Alert.alert("Upload Error", errorMessage);
-  } finally {
-    setLoading(false);
-  }
-};
-
+  // ... rest of your JSX remains the same ...
   return (
     <View style={{ flex: 1, padding: 20, backgroundColor: "#fff" }}>
       <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 8 }}>

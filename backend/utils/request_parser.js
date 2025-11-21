@@ -8,7 +8,7 @@ const request_parser = async (req, res, next)=>{
     console.log(`${req.method} ${req.protocol}://${req.host}${req.originalUrl}`);
     console.log('body', req.body);
     console.log('params', req.params);
-    console.log({heders: req.headers.authorization});
+    console.log({headers: req.headers.authorization});
     console.log('query', req.query);
     
     next();

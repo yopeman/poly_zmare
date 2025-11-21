@@ -18,7 +18,6 @@ const { height, width } = Dimensions.get('window');
 export default function MezmurDisplay({ item, isCurrent = false }) {
   const { playSound, toggleSound, isPlaying, stopSound } = useAudio();
   useEffect(() => {
-    // console.log(isCurrent);      
 
     const timeout = setTimeout(() => {
       if (isCurrent) {

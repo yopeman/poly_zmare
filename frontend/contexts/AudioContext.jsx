@@ -15,8 +15,7 @@ export const AudioProvider = ({ children }) => {
           await currentAudio.stopAsync();
           await currentAudio.unloadAsync();
           setCurrentAudio(null);
-        } catch (error) {
-          console.log(error);          
+        } catch (error) {     
         }
       }
 
@@ -49,14 +48,12 @@ export const AudioProvider = ({ children }) => {
         setCurrentAudio(null);
         currentAudioUrlRef.current = null;
         setIsPlaying(false);
-      } catch (error) {
-        console.log(error);        
+      } catch (error) {  
       }
     }
   };
 
   const toggleSound = async () => {
-    console.log(currentAudio);
     try {
       if (!currentAudio) return;
 

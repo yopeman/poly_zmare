@@ -1,6 +1,8 @@
 import multer from "multer";
 import { CloudinaryStorage } from "multer-storage-cloudinary";
 import cloudinary from "../config/cloudinary.js";
+import path from 'path';
+import fs from 'fs';
 
 const storage = new CloudinaryStorage({
   cloudinary,
@@ -9,10 +11,7 @@ const storage = new CloudinaryStorage({
 
     if (file.mimetype.startsWith("audio/")) {
       resourceType = "video";
-    }
-
-    console.log(file);
-    
+    } 
 
     return {
       folder: "uploads",
@@ -29,6 +28,23 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-const upload = multer({ storage, fileFilter });
+const storageWithFolder = multer.diskStorage({
+  destination: function (req, file, cb) {
+    const uploadDir = './uploads';
+    
+    // Create uploads directory if it doesn't exist
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    
+    cb(null, uploadDir);
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({ storage: storageWithFolder, fileFilter });
 
 export default upload;

@@ -7,7 +7,7 @@ import {
   Alert,
   ActivityIndicator,
   Dimensions,
-   Platform
+  Platform
 } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { Audio } from "expo-av";
@@ -104,123 +104,181 @@ export default function UpdateMezmurScreen() {
       Alert.alert("Error", "Failed to stop recording");
     }
   };
-const handleUpdate = async () => {
-  console.log("Submit button pressed - Starting validation");
 
-  setLoading(true);
+  const handleUpdate = async () => {
+    console.log("Update button pressed - Starting validation");
 
-  try {
-    const formData = new FormData();
-
-    formData.append("title", title.trim());
-    formData.append("zemary", zemary.trim());
-    formData.append("poemType", poemType);
-    formData.append("poemContent", poemType === "markdown" ? poemContent.trim() : "");
-
-    const makeFile = async (file) => {
-      if (typeof window !== "undefined" && window.File) {
-        const blob = await (await fetch(file.uri)).blob();
-        return new File([blob], file.name, { type: file.type });
-      }
-      return file; 
-    };
-
-    if (poemType === "image" && image) {
-      const img = await makeFile(image); 
-      formData.append("image", img);
-      console.log("Added image:", image.name);
+    // Validation
+    if (!title.trim()) {
+      Alert.alert("Error", "Please enter a title");
+      return;
+    }
+    if (!zemary.trim()) {
+      Alert.alert("Error", "Please enter zemary");
+      return;
+    }
+    if (poemType === "markdown" && !poemContent.trim()) {
+      Alert.alert("Error", "Please enter poem content");
+      return;
+    }
+    if (poemType === "image" && !image && !item?.poemContent) {
+      Alert.alert("Error", "Please select an image or keep the existing one");
+      return;
+    }
+    if (!item?._id) {
+      Alert.alert("Error", "Invalid mezmur ID");
+      return;
     }
 
-    if (audio) {
-      const aud = await makeFile(audio); 
-      formData.append("audio", aud);
-      console.log("Added audio:", audio.name);
-    }
-
-    const response = await protectedApi.put(`/api/mezmurs/${item._id}`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
-    console.log("Response received:", response.data);
-
-    if (response.data.success) {
-      Alert.alert("Success", "Mezmur uploaded successfully!");
-    } else {
-      Alert.alert("Error", response.data.message || "Failed to create mezmur");
-    }
-  } catch (error) {
-    console.error("Upload error:", error);
-    let errorMessage = error.response?.data?.message || error.message || "Failed to upload mezmur";
-    Alert.alert("Upload Error", errorMessage);
-  } finally {
-    setLoading(false);
-  }
-};
-
-const handleDelete = async () => {
-  // Use web-compatible confirmation
-  const confirmDelete =
-    Platform.OS === "web"
-      ? window.confirm("Are you sure you want to delete this Mezmur?")
-      : await new Promise((resolve) => {
-          Alert.alert(
-            "Confirm Delete",
-            "Are you sure you want to delete this Mezmur?",
-            [
-              { text: "Cancel", style: "cancel", onPress: () => resolve(false) },
-              {
-                text: "Delete",
-                style: "destructive",
-                onPress: () => resolve(true),
-              },
-            ]
-          );
-        });
-
-  if (!confirmDelete) return;
-
-  try {
     setLoading(true);
-    const response = await protectedApi.delete(`/api/mezmurs/${item._id}`);
 
-    if (response.data.success) {
-      if (Platform.OS === "web") {
-        window.alert("Mezmur deleted successfully!");
-      } else {
-        Alert.alert("Deleted", "Mezmur deleted successfully!");
-      }
-    router.replace('/mezmur_management');
-    } else {
-      const message = response.data.message || "Failed to delete";
-      if (Platform.OS === "web") {
-        window.alert(`Error: ${message}`);
-      } else {
-        Alert.alert("Error", message);
-      }
-    }
-  } catch (error) {
-    console.error("Delete error:", error);
-    const errorMsg = error.response?.data?.message || "Failed to delete";
-    if (Platform.OS === "web") {
-      window.alert(`Error: ${errorMsg}`);
-    } else {
-      Alert.alert("Error", errorMsg);
-    }
-  } finally {
-    setLoading(false);
-  }
-};
+    try {
+      const formData = new FormData();
 
-return (
+      formData.append("title", title.trim());
+      formData.append("zemary", zemary.trim());
+      formData.append("poemType", poemType);
+      
+      // Only append poemContent for markdown type
+      if (poemType === "markdown") {
+        formData.append("poemContent", poemContent.trim());
+      } else {
+        // For image type, clear the poemContent if we're uploading a new image
+        formData.append("poemContent", "");
+      }
+
+      // For React Native, append files directly using the file object format
+      if (poemType === "image" && image) {
+        formData.append("image", {
+          uri: image.uri,
+          type: image.type,
+          name: image.name,
+        });
+        console.log("Added image:", image.name);
+      }
+
+      if (audio) {
+        formData.append("audio", {
+          uri: audio.uri,
+          type: audio.type,
+          name: audio.name,
+        });
+        console.log("Added audio:", audio.name);
+      }
+
+      const response = await protectedApi.put(`/api/mezmurs/${item._id}`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      console.log("Response received:", response.data);
+
+      if (response.data.success) {
+        Alert.alert("Success", "Mezmur updated successfully!");
+        // Optionally navigate back or reset form
+        // router.back();
+      } else {
+        Alert.alert("Error", response.data.message || "Failed to update mezmur");
+      }
+    } catch (error) {
+      console.error("Update error:", error);
+      let errorMessage = error.response?.data?.message || error.message || "Failed to update mezmur";
+      Alert.alert("Update Error", errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!item?._id) {
+      Alert.alert("Error", "Invalid mezmur ID");
+      return;
+    }
+
+    const confirmDelete =
+      Platform.OS === "web"
+        ? window.confirm("Are you sure you want to delete this Mezmur?")
+        : await new Promise((resolve) => {
+            Alert.alert(
+              "Confirm Delete",
+              "Are you sure you want to delete this Mezmur?",
+              [
+                { text: "Cancel", style: "cancel", onPress: () => resolve(false) },
+                {
+                  text: "Delete",
+                  style: "destructive",
+                  onPress: () => resolve(true),
+                },
+              ]
+            );
+          });
+
+    if (!confirmDelete) return;
+
+    try {
+      setLoading(true);
+      const response = await protectedApi.delete(`/api/mezmurs/${item._id}`);
+
+      if (response.data.success) {
+        if (Platform.OS === "web") {
+          window.alert("Mezmur deleted successfully!");
+        } else {
+          Alert.alert("Deleted", "Mezmur deleted successfully!");
+        }
+        router.replace('/mezmur_management');
+      } else {
+        const message = response.data.message || "Failed to delete";
+        if (Platform.OS === "web") {
+          window.alert(`Error: ${message}`);
+        } else {
+          Alert.alert("Error", message);
+        }
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      const errorMsg = error.response?.data?.message || "Failed to delete";
+      if (Platform.OS === "web") {
+        window.alert(`Error: ${errorMsg}`);
+      } else {
+        Alert.alert("Error", errorMsg);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Show existing image info if available
+  const renderExistingImageInfo = () => {
+    if (poemType === "image" && item?.poemContent && !image) {
+      return (
+        <View style={{ 
+          backgroundColor: "#e7f3ff", 
+          padding: 10, 
+          borderRadius: 6, 
+          marginBottom: 10,
+          borderLeftWidth: 4,
+          borderLeftColor: "#007bff"
+        }}>
+          <Text style={{ fontWeight: "bold", color: "#007bff" }}>Current Image:</Text>
+          <Text style={{ color: "#666", fontSize: 12 }}>
+            Using existing image. Pick a new one to replace it.
+          </Text>
+        </View>
+      );
+    }
+    return null;
+  };
+
+  return (
     <View style={{ flex: 1, padding: 20, backgroundColor: "#fff" }}>
       <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 8 }}>
         Update Mezmur
       </Text>
+      
       <TextInput
         placeholder="Title"
-          placeholderTextColor="gray"
+        placeholderTextColor="gray"
         value={title}
         onChangeText={setTitle}
         style={{ 
@@ -234,7 +292,7 @@ return (
 
       <TextInput
         placeholder="Zemary"
-          placeholderTextColor="gray"
+        placeholderTextColor="gray"
         value={zemary}
         onChangeText={setZemary}
         style={{ 
@@ -307,23 +365,26 @@ return (
           }}
         />
       ) : (
-        <TouchableOpacity
-          onPress={() => pickFile("image")}
-          style={{
-            backgroundColor: "#f0f0f0",
-            padding: 15,
-            borderRadius: 6,
-            marginBottom: 10,
-            alignItems: "center",
-            borderWidth: 1,
-            borderColor: "#ddd",
-            borderStyle: image ? "solid" : "dashed",
-          }}
-        >
-          <Text style={{ color: image ? "#000" : "#666" }}>
-            {image ? `Image Selected: ${image.name}` : "Pick Image"}
-          </Text>
-        </TouchableOpacity>
+        <>
+          {renderExistingImageInfo()}
+          <TouchableOpacity
+            onPress={() => pickFile("image")}
+            style={{
+              backgroundColor: "#f0f0f0",
+              padding: 15,
+              borderRadius: 6,
+              marginBottom: 10,
+              alignItems: "center",
+              borderWidth: 1,
+              borderColor: "#ddd",
+              borderStyle: image ? "solid" : "dashed",
+            }}
+          >
+            <Text style={{ color: image ? "#000" : "#666" }}>
+              {image ? `New Image: ${image.name}` : "Pick New Image"}
+            </Text>
+          </TouchableOpacity>
+        </>
       )}
 
       <Text style={{ fontWeight: "bold", marginBottom: 10 }}>Audio:</Text>
@@ -359,6 +420,7 @@ return (
           </Text>
         </TouchableOpacity>
       </View>
+      
       {audio && (
         <View style={{ 
           backgroundColor: "#e9f7ef", 
@@ -368,7 +430,7 @@ return (
           borderLeftWidth: 4,
           borderLeftColor: "#28a745"
         }}>
-          <Text style={{ fontWeight: "bold" }}>Audio File:</Text>
+          <Text style={{ fontWeight: "bold" }}>New Audio File:</Text>
           <Text>{audio.name}</Text>
         </View>
       )}
@@ -392,21 +454,22 @@ return (
           </Text>
         )}
       </TouchableOpacity>
-       <TouchableOpacity
-  onPress={handleDelete}
-  disabled={loading}
-  style={{
-    backgroundColor: "#dc3545",
-    padding: 15,
-    borderRadius: 8,
-    alignItems: "center",
-    marginTop: 10,
-  }}
->
-  <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
-    Delete Mezmur
-  </Text>
-</TouchableOpacity>
+      
+      <TouchableOpacity
+        onPress={handleDelete}
+        disabled={loading}
+        style={{
+          backgroundColor: "#dc3545",
+          padding: 15,
+          borderRadius: 8,
+          alignItems: "center",
+          marginTop: 10,
+        }}
+      >
+        <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
+          Delete Mezmur
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 }

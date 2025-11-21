@@ -43,7 +43,6 @@ export default function ProfileScreen() {
         const data = await res.json();
         if (data.success && data.data?.admin) {
           setAdminInfo(data.data.admin);
-          console.log(data);
           setFormData({
             username: data.data.admin.username,
             email: data.data.admin.email,

@@ -18,7 +18,7 @@ const Screens = () => {
       />
       <Stack
         screenOptions={{
-          // headerShown: false,
+          headerShown: false,
           headerStyle: {
             backgroundColor: '#000000',
           },
@@ -42,6 +42,7 @@ const Screens = () => {
           options={{
             title: 'Search',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />
         <Stack.Screen 
@@ -49,6 +50,7 @@ const Screens = () => {
           options={{
             title: 'Settings',
             headerBackTitle: 'Back',
+            headerShown: true,
           }}
         />
         <Stack.Screen 
@@ -56,6 +58,7 @@ const Screens = () => {
           options={{
             title: 'Login',
             headerBackTitle: 'Back',
+            headerShown: true,
             headerLeft: () => (
               <Link href="/">
                 <MaterialIcons name='arrow-back' color="#fff" size={32} style={{padding: 8, marginLeft: 4}} />
@@ -68,6 +71,7 @@ const Screens = () => {
           options={{
             title: 'Manage Users',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />}
         {token && <Stack.Screen 
@@ -75,6 +79,7 @@ const Screens = () => {
           options={{
             title: 'Manage Mezmur',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />}
         <Stack.Screen 
@@ -82,6 +87,7 @@ const Screens = () => {
           options={{
             title: 'About',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />
         <Stack.Screen 
@@ -89,6 +95,7 @@ const Screens = () => {
           options={{
             title: 'Help & Support',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />
         <Stack.Screen
@@ -96,18 +103,21 @@ const Screens = () => {
           options={{
             title: "Mezmur Detail",
             headerBackTitle: 'Back',
+            headerShown: true,
           }} />
         {token && <Stack.Screen
           name="update_mezmur"
           options={{
             title: "Edit Mezmur",
             headerBackTitle: 'Back',
+            headerShown: true,
           }} />}
         {token && <Stack.Screen
           name="admin_register"
           options={{
             title: "Register New Admin",
             headerBackTitle: 'Back',
+            headerShown: true,
           }} />}
       </Stack>
     </>

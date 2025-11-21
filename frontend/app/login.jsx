@@ -56,7 +56,6 @@ export default function LoginScreen() {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   const showAlert = (title, message, onPress) => {
-    console.log(title, message);
     
     if (Platform.OS === 'web') {
       // Web-friendly alert
@@ -138,7 +137,6 @@ export default function LoginScreen() {
       const data = await loginUser();
 
       if (data.success && data.data) {
-        console.log(data.data.admin);
         
         setToken(data.data.token);
         setAdminInfo(data?.data?.admin);
