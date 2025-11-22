@@ -1,6 +1,7 @@
 import Mezmurs from "../models/mezmurs.js";
 import mongoose from "mongoose";
 import cloudinary from "../config/cloudinary.js";
+import axios from 'axios';
 
 export const createMezmur = async (req, res) => {
   try {
@@ -292,3 +293,132 @@ export const getSavedMezmurs = async (req, res) => {
     });
   }
 };
+
+export const downloadMezmurById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { type } = req.query; // 'image', 'audio', or 'markdown'
+
+    const mezmur = await Mezmurs.findByIdAndUpdate(
+      id, 
+      { $inc: { searchCount: 1 } }, 
+      { new: true }
+    );
+
+    if (!mezmur) {
+      return res.status(404).json({
+        success: false,
+        error: "NotFound",
+        message: "Mezmur not found",
+        data: null,
+      });
+    }
+
+    // Determine what to download based on type parameter
+    if (!type) {
+      // Return JSON data if no type specified (original behavior)
+      return res.status(200).json({
+        success: true,
+        message: "Mezmur fetched successfully",
+        data: mezmur,
+      });
+    }
+
+    switch (type) {
+      case 'markdown':
+        return downloadMarkdown(res, mezmur);
+      
+      case 'image':
+        return downloadImage(res, mezmur);
+      
+      case 'audio':
+        return downloadAudio(res, mezmur);
+      
+      default:
+        return res.status(400).json({
+          success: false,
+          error: "InvalidType",
+          message: "Download type must be 'markdown', 'image', or 'audio'",
+          data: null,
+        });
+    }
+  } catch (error) {
+    console.error("Error downloading mezmur:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Failed to download mezmur",
+      data: null,
+    });
+  }
+}
+
+const downloadMarkdown = (res, mezmur) => {
+  const filename = `${mezmur.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.txt`; //.md
+  const content = `# ${mezmur.title}\n\n## ${mezmur.zemary}\n\n${mezmur.poemContent}`;
+  
+  res.setHeader('Content-Type', 'text/markdown');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(content);
+}
+
+const downloadImage = async (res, mezmur) => {
+  try {
+    if (mezmur.poemType !== 'image') {
+      return res.status(400).json({
+        success: false,
+        error: "InvalidType",
+        message: "This mezmur does not have an image",
+        data: null,
+      });
+    }
+
+    const imageUrl = mezmur.poemContent;
+    const response = await axios({
+      method: 'GET',
+      url: imageUrl,
+      responseType: 'stream'
+    });
+
+    const filename = `${mezmur.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.jpg`;
+    
+    res.setHeader('Content-Type', response.headers['content-type']);
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    
+    response.data.pipe(res);
+  } catch (error) {
+    console.error("Error downloading image:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Failed to download image",
+      data: null,
+    });
+  }
+}
+
+const downloadAudio = async (res, mezmur) => {
+  try {
+    const audioUrl = mezmur.audioUrl;
+    const response = await axios({
+      method: 'GET',
+      url: audioUrl,
+      responseType: 'stream'
+    });
+
+    const filename = `${mezmur.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.mp3`;
+    
+    res.setHeader('Content-Type', response.headers['content-type']);
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    
+    response.data.pipe(res);
+  } catch (error) {
+    console.error("Error downloading audio:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Failed to download audio",
+      data: null,
+    });
+  }
+}

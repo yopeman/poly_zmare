@@ -251,7 +251,7 @@ export default function LoginScreen() {
           {renderResetPasswordButton()}
 
           <TouchableOpacity onPress={handleModalClose}>
-            <Text style={styles.modalCancel}>Cancel</Text>
+            <Text style={styles.modalCancel}>Cancel.</Text>
           </TouchableOpacity>
         </View>
       </View>
