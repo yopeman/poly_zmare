@@ -5,7 +5,8 @@ import {
   deleteMezmur,
   getMezmurById,
   searchMezmurs,
-  getSavedMezmurs
+  getSavedMezmurs,
+  downloadMezmurById
 } from "../controllers/mezmurController.js";
 import protect from '../middleware/authMiddleware.js';
 import uploader from "../utils/uploader.js"; 
@@ -39,5 +40,6 @@ router.delete("/:id",
 router.get("/", searchMezmurs);
 router.get("/saved", getSavedMezmurs);
 router.get("/:id", getMezmurById);
+router.get("/:id/download", downloadMezmurById);
 
 export default router;

@@ -1,31 +1,21 @@
-import React, { createContext, useContext, useState, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useRef } from 'react';
 import { Audio } from 'expo-av';
 
-interface AudioContextType {
-  currentAudio: Audio.Sound | null;
-  isPlaying: boolean;
-  playSound: (audioUrl: string) => Promise<void>;
-  stopSound: () => Promise<void>;
-  toggleSound: () => Promise<void>;
-  setIsPlaying: (playing: boolean) => void;
-}
+const AudioContext = createContext(undefined);
 
-const AudioContext = createContext<AudioContextType | undefined>(undefined);
-
-export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [currentAudio, setCurrentAudio] = useState<Audio.Sound | null>(null);
+export const AudioProvider = ({ children }) => {
+  const [currentAudio, setCurrentAudio] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const currentAudioUrlRef = useRef<string | null>(null);
+  const currentAudioUrlRef = useRef(null);
 
-  const playSound = async (audioUrl: string) => {
+  const playSound = async (audioUrl) => {
     try {
       if (currentAudio) {
         try {
           await currentAudio.stopAsync();
           await currentAudio.unloadAsync();
           setCurrentAudio(null);
-        } catch (error) {
-          console.log(error);          
+        } catch (error) {     
         }
       }
 
@@ -36,7 +26,7 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         { shouldPlay: true }
       );
       
-      sound.setOnPlaybackStatusUpdate((status: any) => {
+      sound.setOnPlaybackStatusUpdate((status) => {
         if (status.didJustFinish) {
           setIsPlaying(false);
         }
@@ -46,7 +36,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       currentAudioUrlRef.current = audioUrl;
       setIsPlaying(true);
     } catch (err) {
-      console.error('Error while playing sound:', err);
     }
   };
 
@@ -58,14 +47,12 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setCurrentAudio(null);
         currentAudioUrlRef.current = null;
         setIsPlaying(false);
-      } catch (error) {
-        console.log(error);        
+      } catch (error) {  
       }
     }
   };
 
   const toggleSound = async () => {
-    console.log(currentAudio);
     try {
       if (!currentAudio) return;
 
@@ -80,7 +67,6 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         }
       }
     } catch (err) {
-      console.error('Audio toggle error:', err);
     }
   };
 

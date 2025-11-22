@@ -70,16 +70,12 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
     try {
-        console.log(req.body);
-        console.log(0);
-
         const { email, password } = req.body;
         if (!email || !password) {
             return res.status(400).json(
                 createErrorResponse('Email and password are required.', 'Missing credentials')
             );
         }
-        console.log(1);
 
         const admin = await Admins.findOne({ email }).select('+password');
         if (!admin) {
@@ -87,7 +83,6 @@ export const login = async (req, res) => {
                 createErrorResponse('Invalid email or password.', 'Authentication failed')
             );
         }
-        console.log(2);
 
         const isMatch = await admin.isValidPassword(password);
         if (!isMatch) {
@@ -95,7 +90,6 @@ export const login = async (req, res) => {
                 createErrorResponse('Invalid email or password.', 'Authentication failed')
             );
         }
-        console.log(3);
 
         const token = signToken(admin);
         admin.password = undefined;
@@ -285,7 +279,6 @@ export const resetPassword = async (req, res) => {
 };
 
 export const deleteAdmin = async (req, res) => {
-    console.log('DELETE ADMIN REQ PARAMS:', req.params);
 
     try {
         const { id } = req.params;

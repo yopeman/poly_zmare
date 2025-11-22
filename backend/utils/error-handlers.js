@@ -135,6 +135,10 @@ async function logError(error) {
 
 // Global error handler middleware
 const errorHandler = async (err, req, res, next) => {
+    console.log(0);
+    console.log(err);
+    console.log(0);
+    
     let error = err;
 
     // Log the error

@@ -1,40 +1,46 @@
 document.addEventListener("DOMContentLoaded", () => {
-  
-  const form = document.getElementById("resetForm");
+  const form_btn = document.getElementById("submit-btn");
   const msg = document.getElementById("msg");
 
-  form.addEventListener("submit", async (e) => {
+  const passwordInput = document.getElementById("password");
+  const confirmPasswordInput = document.getElementById("confirmPassword");
+  const tokenInput = document.getElementById("token");
+
+  form_btn.addEventListener("click", async (e) => {
     e.preventDefault();
-    const password = document.getElementById("password").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-    const token = document.getElementById("token").value;
-    
+
+    const password = passwordInput.value.trim();
+    const confirmPassword = confirmPasswordInput.value.trim();
+    const token = tokenInput.value.trim();
+
     if (password !== confirmPassword) {
-      msg.textContent = "Passwords do not match.";
-      msg.className = "error";
+      showMessage("Passwords do not match.", "error");
       return;
     }
 
     try {
-      const res = await fetch("/api/auth/reset-password/" + token, {
+      const res = await fetch(`/api/auth/reset-password/${token}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
+
       const data = await res.json();
 
       if (!res.ok) {
-        msg.textContent = data.error || "Error resetting password";
-        msg.className = "error";
+        showMessage(data.error || "Error resetting password.", "error");
         return;
       }
 
-      msg.textContent = "Password reset successful! You are now logged in.";
-      msg.className = "success";
+      showMessage("Password reset successful! You are now logged in.", "success");
     } catch (err) {
-      console.error(err);
-      msg.textContent = "Server error.";
-      msg.className = "error";
+      console.error("Request failed:", err);
+      showMessage("Server error. Please try again later.", "error");
     }
   });
+
+  function showMessage(text, type) {
+    msg.textContent = text;
+    msg.className = type;
+  }
 });

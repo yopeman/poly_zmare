@@ -5,7 +5,6 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { AudioProvider } from '@/contexts/AudioContext';
 import { MaterialIcons } from "@expo/vector-icons";
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Text, View } from 'react-native';
 
 const Screens = () => {
   const { token } = useAuth();
@@ -19,7 +18,7 @@ const Screens = () => {
       />
       <Stack
         screenOptions={{
-          // headerShown: false,
+          headerShown: false,
           headerStyle: {
             backgroundColor: '#000000',
           },
@@ -32,33 +31,36 @@ const Screens = () => {
           },
         }}
       >
-        <Stack.Screen 
-          name="(tabs)" 
+        <Stack.Screen
+          name={`${token ? '(tabs)' : 'default_tabs'}`}
           options={{
             headerShown: false,
-          }} 
+          }}
         />
         <Stack.Screen 
           name="search" 
           options={{
             title: 'Search',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />
-        {/* <Stack.Screen 
+        <Stack.Screen 
           name="setting" 
           options={{
             title: 'Settings',
             headerBackTitle: 'Back',
-          }} 
-        /> */}
+            headerShown: true,
+          }}
+        />
         <Stack.Screen 
           name="login" 
           options={{
             title: 'Login',
             headerBackTitle: 'Back',
+            headerShown: true,
             headerLeft: () => (
-              <Link href="/">
+              <Link href="/default_tabs">
                 <MaterialIcons name='arrow-back' color="#fff" size={32} style={{padding: 8, marginLeft: 4}} />
               </Link>
             )
@@ -69,6 +71,7 @@ const Screens = () => {
           options={{
             title: 'Manage Users',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />}
         {token && <Stack.Screen 
@@ -76,6 +79,7 @@ const Screens = () => {
           options={{
             title: 'Manage Mezmur',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />}
         <Stack.Screen 
@@ -83,6 +87,7 @@ const Screens = () => {
           options={{
             title: 'About',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />
         <Stack.Screen 
@@ -90,6 +95,7 @@ const Screens = () => {
           options={{
             title: 'Help & Support',
             headerBackTitle: 'Back',
+            headerShown: true,
           }} 
         />
         <Stack.Screen
@@ -97,18 +103,21 @@ const Screens = () => {
           options={{
             title: "Mezmur Detail",
             headerBackTitle: 'Back',
+            headerShown: true,
           }} />
         {token && <Stack.Screen
           name="update_mezmur"
           options={{
             title: "Edit Mezmur",
             headerBackTitle: 'Back',
+            headerShown: true,
           }} />}
         {token && <Stack.Screen
-          name="RegisterAdmin"
+          name="admin_register"
           options={{
             title: "Register New Admin",
             headerBackTitle: 'Back',
+            headerShown: true,
           }} />}
       </Stack>
     </>

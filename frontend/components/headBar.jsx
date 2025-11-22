@@ -8,13 +8,13 @@ export default function HeadBar() {
   return (    
     <View style={styles.menuBar}>
         {/* Search Button */}
-        <Link href={'/search'}>
+        {/* <Link href={'/search'}>
         <MaterialIcons 
             name={'search'} 
             size={32}
             color="#fff" 
         />
-        </Link>
+        </Link> */}
         {/* Menu Options */}
         <MenuOptions />
     </View>

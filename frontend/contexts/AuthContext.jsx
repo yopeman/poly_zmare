@@ -2,22 +2,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-type AdminInfoType = {
-  _id: string;
-  username: string;
-  email: string;
-} | null;
-
-type AuthContextType = {
-  token: string | null;
-  setToken: (token: string | null) => void;
-  adminInfo: AdminInfoType;
-  setAdminInfo: (info: AdminInfoType) => void;
-  logout: () => void;
-  loading: boolean;
-};
-
-const AuthContext = createContext<AuthContextType>({
+const AuthContext = createContext({
   token: null,
   setToken: () => {},
   adminInfo: null,
@@ -26,9 +11,9 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
 });
 
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [token, setToken] = useState<string | null>(null);
-  const [adminInfo, setAdminInfo] = useState<AdminInfoType>(null);
+export const AuthProvider = ({ children }) => {
+  const [token, setToken] = useState(null);
+  const [adminInfo, setAdminInfo] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -39,7 +24,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (storedToken) setToken(storedToken);
         if (storedAdmin) setAdminInfo(JSON.parse(storedAdmin));
       } catch (error) {
-        console.error('Failed to load auth data:', error);
       } finally {
         setLoading(false);
       }
@@ -71,4 +55,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};

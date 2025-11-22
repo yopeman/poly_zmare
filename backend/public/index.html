@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poly Zmare - Modern Full-Stack Mobile Application</title>
+
+    <!-- Tailwind -->
+    <script src="/js/tailwindcss.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#fe2c55', // Main accent color like TikTok red
+                        secondary: '#25f4ee', // Turquoise for complementary elements
+                        dark: '#161616', // Very dark background
+                        gray: '#f0f0f0', // Light text color for visibility
+                        dim: '#333333' // For card backgrounds
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-dark font-sans text-gray">
+
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-80 backdrop-blur-md shadow-lg sticky top-0 z-50 transition">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <img src="/img/logo.png" alt="Logo" class="w-10 h-10 object-contain" />
+                    <span class="font-extrabold text-2xl text-white tracking-tight">Poly Zmare</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8 font-medium">
+                    <a href="#features" class="bg-primary text-white px-5 py-2.5 rounded-xl hover:bg-pink-600 transition shadow-lg">Features</a>
+                    <a href="#tech" class="bg-primary text-white px-5 py-2.5 rounded-xl hover:bg-pink-600 transition shadow-lg">Tech Stack</a>
+                    <a href="#setup" class="bg-primary text-white px-5 py-2.5 rounded-xl hover:bg-pink-600 transition shadow-lg">Getting Started</a>
+                    <a href="#github" class="bg-primary text-white px-5 py-2.5 rounded-xl hover:bg-pink-600 transition shadow-lg">
+                        GitHub
+                    </a>
+                </div>
+
+                <button class="md:hidden text-white text-2xl focus:outline-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative bg-gradient-to-br from-dark to-dim text-white overflow-hidden">
+        <div class="absolute inset-0 bg-black/80"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                <div class="animate-fade-in-up">
+                    <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-6">
+                        Build Amazing Apps with
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">Poly Zmare</span>
+                    </h1>
+                    <p class="text-xl text-gray mb-10 max-w-lg">
+                        A modern full-stack mobile application framework built with React Native,
+                        Node.js, and TailwindCSS.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#setup" class="bg-primary hover:bg-pink-600 shadow-lg text-white font-semibold py-3 px-8 rounded-xl transition transform hover:-translate-y-1">
+                            Get Started
+                        </a>
+                        <a href="#features" class="border-2 border-white/80 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white font-semibold py-3 px-8 rounded-xl transition">
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+
+                <div class="relative animate-float">
+                    <div class="bg-black rounded-3xl shadow-2xl p-3 transform rotate-2 hover:rotate-0 transition duration-300">
+                        <div class="bg-dim rounded-2xl overflow-hidden">
+                            <div class="h-80 flex items-center justify-center">
+                                <img src="/img/logo.png" class="w-28 opacity-90 mb-3" />
+                            </div>
+                            <div class="bg-gray-800 py-4 px-6 text-center text-gray-300 text-sm">
+                                Powered by React Native & Node.js
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <!-- <section id="features" class="py-20 bg-dim">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-extrabold text-white mb-4 tracking-tight">Amazing Features</h2>
+                <p class="text-gray-300 max-w-xl mx-auto">Everything you need to build and deploy a professional mobile application</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <div class="bg-black p-8 rounded-2xl border border-gray-700 hover:shadow-2xl transition group">
+                    <div class="w-14 h-14 bg-primary text-white rounded-xl flex items-center justify-center mb-5">
+                        <i class="fas fa-mobile text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-gray">Cross-Platform</h3>
+                    <p class="text-gray-400">Build for iOS, Android, and web with a single codebase.</p>
+                </div>
+
+                <div class="bg-black p-8 rounded-2xl border border-gray-700 hover:shadow-2xl transition group">
+                    <div class="w-14 h-14 bg-primary text-white rounded-xl flex items-center justify-center mb-5">
+                        <i class="fas fa-shield-alt text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-gray">Secure Authentication</h3>
+                    <p class="text-gray-400">JWT authentication with encrypted storage.</p>
+                </div>
+
+                <div class="bg-black p-8 rounded-2xl border border-gray-700 hover:shadow-2xl transition group">
+                    <div class="w-14 h-14 bg-primary text-white rounded-xl flex items-center justify-center mb-5">
+                        <i class="fas fa-cloud-upload-alt text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-gray">Media Handling</h3>
+                    <p class="text-gray-400">Upload and manage images & documents seamlessly.</p>
+                </div>
+
+                <div class="bg-black p-8 rounded-2xl border border-gray-700 hover:shadow-2xl transition group">
+                    <div class="w-14 h-14 bg-primary text-white rounded-xl flex items-center justify-center mb-5">
+                        <i class="fas fa-wifi text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-gray">Offline Support</h3>
+                    <p class="text-gray-400">Persistent offline-ready storage.</p>
+                </div>
+
+                <div class="bg-black p-8 rounded-2xl border border-gray-700 hover:shadow-2xl transition group">
+                    <div class="w-14 h-14 bg-primary text-white rounded-xl flex items-center justify-center mb-5">
+                        <i class="fas fa-paint-brush text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-gray">Beautiful UI/UX</h3>
+                    <p class="text-gray-400">NativeWind + React Native Paper for stunning interfaces.</p>
+                </div>
+
+                <div class="bg-black p-8 rounded-2xl border border-gray-700 hover:shadow-2xl transition group">
+                    <div class="w-14 h-14 bg-primary text-white rounded-xl flex items-center justify-center mb-5">
+                        <i class="fas fa-server text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-gray">RESTful API</h3>
+                    <p class="text-gray-400">Express.js + MongoDB backend with strong security.</p>
+                </div>
+            </div>
+        </div>
+    </section> -->
+
+    <!-- Tech Section -->
+    <!-- <section id="tech" class="py-20 bg-gradient-to-r from-dark to-dim text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl font-extrabold mb-5">Technology Stack</h2>
+            <p class="text-gray-300 mb-16 max-w-xl mx-auto">Built with modern technologies for optimal performance</p>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8">
+                <div class="bg-black/20 backdrop-blur-sm p-6 rounded-xl hover:bg-black/30 transition">
+                    <i class="fab fa-react text-4xl text-primary mb-3"></i>
+                    <p>React Native</p>
+                </div>
+                <div class="bg-black/20 backdrop-blur-sm p-6 rounded-xl hover:bg-black/30 transition">
+                    <i class="fab fa-node-js text-4xl text-primary mb-3"></i>
+                    <p>Node.js</p>
+                </div>
+                <div class="bg-black/20 backdrop-blur-sm p-6 rounded-xl hover:bg-black/30 transition">
+                    <i class="fas fa-database text-4xl text-primary mb-3"></i>
+                    <p>MongoDB</p>
+                </div>
+                <div class="bg-black/20 backdrop-blur-sm p-6 rounded-xl hover:bg-black/30 transition">
+                    <i class="fab fa-js-square text-4xl text-primary mb-3"></i>
+                    <p>Express.js</p>
+                </div>
+                <div class="bg-black/20 backdrop-blur-sm p-6 rounded-xl hover:bg-black/30 transition">
+                    <i class="fas fa-wind text-4xl text-primary mb-3"></i>
+                    <p>TailwindCSS</p>
+                </div>
+                <div class="bg-black/20 backdrop-blur-sm p-6 rounded-xl hover:bg-black/30 transition">
+                    <i class="fas fa-cloud text-4xl text-primary mb-3"></i>
+                    <p>Cloudinary</p>
+                </div>
+            </div>
+        </div>
+    </section> -->
+
+    <!-- Getting Started Section -->
+    <!-- <section id="setup" class="py-20 bg-dim">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-extrabold mb-4 text-white">Get Started in Minutes</h2>
+                <p class="text-gray-300">Follow these steps to start building with Poly Zmare</p>
+            </div>
+
+            <div class="bg-black rounded-2xl p-8 shadow-xl">
+                <div class="space-y-10">
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center font-bold">1</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray">Clone the Repository</h3>
+                            <pre class="mt-3 bg-dark text-gray-200 p-4 rounded-xl text-sm overflow-x-auto">git clone https://github.com/your-username/poly-zmare.git</pre>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center font-bold">2</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray">Setup Backend</h3>
+                            <pre class="mt-3 bg-dark text-gray-200 p-4 rounded-xl text-sm overflow-x-auto">cd backend
+npm install
+cp .env.example .env
+npm run dev</pre>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center font-bold">3</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray">Setup Frontend</h3>
+                            <pre class="mt-3 bg-dark text-gray-200 p-4 rounded-xl text-sm overflow-x-auto">cd frontend
+npm install
+npm start</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 text-center">
+                    <a href="#" class="inline-flex items-center bg-primary hover:bg-pink-600 text-white font-semibold py-3 px-10 rounded-xl shadow transition">
+                        <i class="fab fa-github mr-3"></i>
+                        View on GitHub
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section> -->
+
+    <!-- Footer -->
+    <footer class="bg-black text-white py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+                <div class="md:col-span-2 space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <img src="/img/logo.png" alt="Logo" class="w-10 h-10">                        
+                        <span class="font-bold text-2xl">Poly Zmare</span>
+                    </div>
+                    <p class="text-gray-400 max-w-md">A modern full-stack mobile application framework.</p>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-3">Resources</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Documentation</a></li>
+                        <li><a href="#" class="hover:text-white transition">API Reference</a></li>
+                        <li><a href="#" class="hover:text-white transition">Examples</a></li>
+                        <li><a href="#" class="hover:text-white transition">Blog</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-3">Connect</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition"><i class="fab fa-github"></i></a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-400 transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-red-600 transition"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-10 pt-6 text-center text-gray-400">
+                <p>&copy; 2025 Poly Zmare. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

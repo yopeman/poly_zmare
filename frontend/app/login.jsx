@@ -15,23 +15,6 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
 import { BASE_URL } from "@/constants/baseurl";
 
-// Types
-interface LoginResponse {
-  success: boolean;
-  message: string;
-  data?: {
-    token: string;
-    admin: {
-      name: string;
-    };
-  };
-}
-
-interface ResetPasswordResponse {
-  success: boolean;
-  message: string;
-}
-
 // Constants
 const ALERT = {
   TITLES: {
@@ -69,11 +52,10 @@ export default function LoginScreen() {
 
   /* ----------------------------- Helper Functions ----------------------------- */
 
-  const isValidEmail = (email: string): boolean => 
+  const isValidEmail = (email) => 
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
-  const showAlert = (title: string, message: string, onPress?: () => void) => {
-    console.log(title, message);
+  const showAlert = (title, message, onPress) => {
     
     if (Platform.OS === 'web') {
       // Web-friendly alert
@@ -90,13 +72,13 @@ export default function LoginScreen() {
     }
   };
 
-  const updateFormData = (field: keyof typeof formData, value: string) => {
+  const updateFormData = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   /* ----------------------------- Validation ----------------------------- */
 
-  const validateLoginForm = (): boolean => {
+  const validateLoginForm = () => {
     if (!formData.email.trim() || !formData.password.trim()) {
       showAlert(ALERT.TITLES.VALIDATION, ALERT.MESSAGES.FILL_ALL_FIELDS);
       return false;
@@ -110,7 +92,7 @@ export default function LoginScreen() {
     return true;
   };
 
-  const validateResetForm = (): boolean => {
+  const validateResetForm = () => {
     if (!resetEmail.trim()) {
       showAlert(ALERT.TITLES.VALIDATION, 'Please enter your email.');
       return false;
@@ -126,7 +108,7 @@ export default function LoginScreen() {
 
   /* ----------------------------- API Calls ----------------------------- */
 
-  const loginUser = async (): Promise<LoginResponse> => {
+  const loginUser = async () => {
     const response = await fetch(`${BASE_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -135,7 +117,7 @@ export default function LoginScreen() {
     return await response.json();
   };
 
-  const sendResetPassword = async (): Promise<ResetPasswordResponse> => {
+  const sendResetPassword = async () => {
     const response = await fetch(`${BASE_URL}/api/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -155,7 +137,6 @@ export default function LoginScreen() {
       const data = await loginUser();
 
       if (data.success && data.data) {
-        console.log(data.data.admin);
         
         setToken(data.data.token);
         setAdminInfo(data?.data?.admin);
@@ -172,7 +153,6 @@ export default function LoginScreen() {
         );
       }
     } catch (error) {
-      console.error('Login error:', error);
       showAlert(ALERT.TITLES.ERROR, ALERT.MESSAGES.NETWORK_ERROR);
     } finally {
       setLoading(false);
@@ -203,7 +183,6 @@ export default function LoginScreen() {
         );
       }
     } catch (error) {
-      console.error('Forgot password error:', error);
       showAlert(ALERT.TITLES.ERROR, ALERT.MESSAGES.NETWORK_ERROR);
     } finally {
       setResetLoading(false);
@@ -272,7 +251,7 @@ export default function LoginScreen() {
           {renderResetPasswordButton()}
 
           <TouchableOpacity onPress={handleModalClose}>
-            <Text style={styles.modalCancel}>Cancel</Text>
+            <Text style={styles.modalCancel}>Cancel.</Text>
           </TouchableOpacity>
         </View>
       </View>

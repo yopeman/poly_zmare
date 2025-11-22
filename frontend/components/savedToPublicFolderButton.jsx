@@ -23,7 +23,7 @@ const LikeButton = ({ item }) => {
         size={32} 
         color={saved ? "#f05" : "#fff"} 
       />
-      <Text style={styles.actionText}>{saved ? "Saved" : "Save To File"}</Text>
+      {/* <Text style={styles.actionText}>{saved ? "Saved" : "Save To File"}</Text> */}
     </TouchableOpacity>
   );
 };

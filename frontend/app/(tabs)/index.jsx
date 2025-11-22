@@ -11,26 +11,20 @@ import {
 } from 'react-native';
 import { useAudio } from '@/contexts/AudioContext';
 import MezmurDisplay from '@/components/mezmurDisplay';
-import { searchMezmur } from '@/scripts/fetchMezmure';
+import { searchMezmur } from '@/scripts/fetchMezmur';
 import { useFocusEffect } from 'expo-router';
 
 export default function HomeScreen() {
-  type Mezmur = {
-    _id: string;
-    audioUrl: string;
-    [key: string]: any;
-  };
-
   const [loading, setLoading] = useState(true);
-  const [mezmurs, setMezmurs] = useState<Mezmur[]>([]);
-  const [error, setError] = useState<any>(null);
+  const [mezmurs, setMezmurs] = useState([]);
+  const [error, setError] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   
   const { stopSound } = useAudio();
-  const flatListRef = useRef<FlatList>(null);
+  const flatListRef = useRef(null);
   const { height } = Dimensions.get('window');
 
   const LIMIT = 25;
@@ -46,7 +40,7 @@ export default function HomeScreen() {
     }, [])
   );
 
-  const onScroll = useCallback((event: any) => {
+  const onScroll = useCallback((event) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     const index = Math.round(offsetY / ITEM_HEIGHT);
 
@@ -141,7 +135,7 @@ export default function HomeScreen() {
             />
           </View>
         )}
-        keyExtractor={(item) => item._id}
+        // keyExtractor={(item) => item._id}
         pagingEnabled
         showsVerticalScrollIndicator={false}
         snapToAlignment="start"

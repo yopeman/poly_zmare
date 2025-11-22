@@ -10,7 +10,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import LikeButton from '@/components/likeButton';
 import DownloadButton from '@/components/downloadButton';
-import SavedToPublicFolderButton from '@/components/savedToPublicFolderButton';
+// import SavedToPublicFolderButton from '@/components/savedToPublicFolderButton';
 import { useAudio } from '@/contexts/AudioContext';
 
 const { height, width } = Dimensions.get('window');
@@ -18,18 +18,16 @@ const { height, width } = Dimensions.get('window');
 export default function MezmurDisplay({ item, isCurrent = false }) {
   const { playSound, toggleSound, isPlaying, stopSound } = useAudio();
   useEffect(() => {
-    // console.log(isCurrent);      
 
     const timeout = setTimeout(() => {
       if (isCurrent) {
         playSound(item.audioUrl);
-        console.log('play');        
       } else if (isPlaying) {
         stopSound();
-        console.log('stop');    
       }
     }, 150);
     return () => clearTimeout(timeout);
+
   }, [isCurrent]);
 
   return (
@@ -74,7 +72,7 @@ export default function MezmurDisplay({ item, isCurrent = false }) {
         <View style={styles.sideBar}>
           <LikeButton item={item} />
           <DownloadButton item={item} />
-          <SavedToPublicFolderButton item={item} />
+          {/* <SavedToPublicFolderButton item={item} /> */}
         </View>
 
         <View style={styles.bottomBar}>
@@ -173,7 +171,7 @@ const styles = StyleSheet.create({
   sideBar: {
     position: 'absolute',
     right: 20,
-    bottom: 120,
+    bottom: height * 0.35,
     alignItems: 'center',
   },
   profileButton: {
