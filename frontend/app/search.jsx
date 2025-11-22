@@ -68,7 +68,6 @@ const SearchScreen = () => {
         }
       }
     } catch (err) {
-      console.error("Failed to load history:", err);
     }
   };
 
@@ -118,7 +117,6 @@ const SearchScreen = () => {
     try {
       await AsyncStorage.setItem("searchHistory", JSON.stringify(updated));
     } catch (err) {
-      console.error("Failed to save history:", err);
     }
   };
 
@@ -128,7 +126,6 @@ const SearchScreen = () => {
     try {
       await AsyncStorage.setItem("searchHistory", JSON.stringify(updated));
     } catch (err) {
-      console.error("Failed to remove history item:", err);
     }
   };
 
@@ -137,7 +134,6 @@ const SearchScreen = () => {
     try {
       await AsyncStorage.removeItem("searchHistory");
     } catch (err) {
-      console.error("Failed to clear history:", err);
       Alert.alert("Error", "Failed to clear history");
     }
   };
@@ -217,7 +213,6 @@ const SearchScreen = () => {
         }));
       }
     } catch (err) {
-      console.error("Search error:", err);
       const errorMessage = err.message || "Something went wrong. Please try again.";
       if (!isLoadMore) {
         setError(errorMessage);
@@ -309,7 +304,7 @@ const SearchScreen = () => {
               source={imageSource} 
               style={styles.image} 
               resizeMode="cover"
-              onError={() => console.log("Failed to load image:", validatedItem.poemContent)}
+              onError={() => {}}
             />
           ) : validatedItem.poemType === "markdown" && validatedItem.poemContent ? (
             <View style={styles.markdownContainer}>

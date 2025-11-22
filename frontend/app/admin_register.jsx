@@ -108,7 +108,6 @@ export default function AdminRegister() {
         Alert.alert('Error', data.message || 'Registration failed');
       }
     } catch (err) {
-      console.error(err);
       Alert.alert('Error', 'Server error. Please try again.');
     } finally {
       setLoading(false);

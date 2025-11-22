@@ -20,7 +20,6 @@ export default function AboutScreen({ navigation }) {
       if (supported) await Linking.openURL(url);
       else alert("Can't open the link on this device.");
     } catch (err) {
-      console.warn("open link error:", err);
     }
   };
 

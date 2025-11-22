@@ -78,7 +78,6 @@ const MezmurManagementScreen = () => {
         }
       }
     } catch (err) {
-      console.error("Failed to load history:", err);
     }
   };
 
@@ -128,7 +127,6 @@ const MezmurManagementScreen = () => {
     try {
       await AsyncStorage.setItem("searchHistory", JSON.stringify(updated));
     } catch (err) {
-      console.error("Failed to save history:", err);
     }
   };
 
@@ -138,7 +136,6 @@ const MezmurManagementScreen = () => {
     try {
       await AsyncStorage.setItem("searchHistory", JSON.stringify(updated));
     } catch (err) {
-      console.error("Failed to remove history item:", err);
     }
   };
 
@@ -147,7 +144,6 @@ const MezmurManagementScreen = () => {
     try {
       await AsyncStorage.removeItem("searchHistory");
     } catch (err) {
-      console.error("Failed to clear history:", err);
       Alert.alert("Error", "Failed to clear history");
     }
   };
@@ -228,7 +224,6 @@ const MezmurManagementScreen = () => {
         }));
       }
     } catch (err) {
-      console.error("Search error:", err);
       const errorMessage = err.message || "Something went wrong. Please try again.";
       if (!isLoadMore) {
         setError(errorMessage);
@@ -311,7 +306,6 @@ const MezmurManagementScreen = () => {
         },
       });
     } catch (error) {
-      console.error("Navigation error:", error);
       Alert.alert("Error", "Failed to navigate to update screen");
     }
   }, [router, query]);
@@ -335,7 +329,7 @@ const MezmurManagementScreen = () => {
                 source={imageSource} 
                 style={styles.image} 
                 resizeMode="cover"
-                onError={() => console.log("Failed to load image:", validatedItem.poemContent)}
+                onError={() => {}}
               />
               <View style={styles.editBadge}>
                 <Ionicons name="create" size={12} color="#fff" />

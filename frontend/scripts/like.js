@@ -10,7 +10,6 @@ const loadLikedIds = async () => {
     const data = await AsyncStorage.getItem(LIKED_KEY);
     return data ? JSON.parse(data) : [];
   } catch (e) {
-    console.error('Error loading liked IDs:', e);
     return [];
   }
 };
@@ -21,8 +20,7 @@ const loadLikedIds = async () => {
 const saveLikedIds = async (ids) => {
   try {
     await AsyncStorage.setItem(LIKED_KEY, JSON.stringify(ids));
-  } catch (e) {
-    console.error('Error saving liked IDs:', e);
+  } catch (err) {
   }
 };
 

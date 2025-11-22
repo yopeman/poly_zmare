@@ -67,7 +67,6 @@ export default function PostScreen() {
       });
 
       if (result.canceled) {
-        console.log("User cancelled file picker");
         return;
       }
 
@@ -85,7 +84,6 @@ export default function PostScreen() {
         // Haptic feedback could be added here
       }
     } catch (error) {
-      console.error("File picker error:", error);
       Alert.alert("Error", "Failed to pick file");
     }
   };
@@ -109,7 +107,6 @@ export default function PostScreen() {
 
       setRecording(recording);
     } catch (error) {
-      console.error("Failed to start recording", error);
       Alert.alert("Error", "Failed to start recording");
     }
   };
@@ -129,14 +126,11 @@ export default function PostScreen() {
       }
       setRecording(null);
     } catch (error) {
-      console.error("Failed to stop recording", error);
       Alert.alert("Error", "Failed to stop recording");
     }
   };
 
   const handleSubmit = async () => {
-    console.log("Submit button pressed - Starting validation");
-
     // Validation
     if (!title.trim()) {
       Alert.alert("Error", "Please enter a title");
@@ -171,7 +165,6 @@ export default function PostScreen() {
           type: image.type,
           name: image.name,
         });
-        console.log("Added image:", image.name);
       }
 
       if (audio) {
@@ -180,7 +173,6 @@ export default function PostScreen() {
           type: audio.type,
           name: audio.name,
         });
-        console.log("Added audio:", audio.name);
       }
 
       const response = await protectedApi.post("/api/mezmurs", formData, {
@@ -188,8 +180,6 @@ export default function PostScreen() {
           "Content-Type": "multipart/form-data",
         },
       });
-
-      console.log("Response received:", response.data);
 
       if (response.data.success) {
         Alert.alert("Success", "Mezmur uploaded successfully!");
@@ -202,7 +192,6 @@ export default function PostScreen() {
         Alert.alert("Error", response.data.message || "Failed to create mezmur");
       }
     } catch (error) {
-      console.error("Upload error:", error);
       let errorMessage = error.response?.data?.message || error.message || "Failed to upload mezmur";
       Alert.alert("Upload Error", errorMessage);
     } finally {

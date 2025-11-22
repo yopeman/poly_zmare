@@ -74,7 +74,6 @@ export default function ProfileScreen() {
           });
         }
       } catch (err) {
-        console.error("Fetch profile error:", err);
         showAlert("Error", "Failed to load profile data. Please check your connection.");
       }
     };
@@ -172,7 +171,6 @@ export default function ProfileScreen() {
         showAlert("Update Failed", data.message || "Failed to update profile. Please try again.");
       }
     } catch (err) {
-      console.error(err);
       showAlert("Network Error", "Unable to connect to server. Please check your internet connection and try again.");
     } finally {
       setLoading(false);
@@ -220,7 +218,6 @@ export default function ProfileScreen() {
         showAlert("Deletion Failed", data.message || "Failed to delete account. Please try again later.");
       }
     } catch (err) {
-      console.error("Delete error:", err);
       showAlert("Server Error", "We encountered an issue while processing your request. Please check your connection and try again.");
     }
   };

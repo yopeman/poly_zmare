@@ -24,7 +24,6 @@ export const AuthProvider = ({ children }) => {
         if (storedToken) setToken(storedToken);
         if (storedAdmin) setAdminInfo(JSON.parse(storedAdmin));
       } catch (error) {
-        console.error('Failed to load auth data:', error);
       } finally {
         setLoading(false);
       }

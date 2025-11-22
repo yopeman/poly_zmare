@@ -10,7 +10,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import LikeButton from '@/components/likeButton';
 import DownloadButton from '@/components/downloadButton';
-import SavedToPublicFolderButton from '@/components/savedToPublicFolderButton';
+// import SavedToPublicFolderButton from '@/components/savedToPublicFolderButton';
 import { useAudio } from '@/contexts/AudioContext';
 
 const { height, width } = Dimensions.get('window');
@@ -22,13 +22,12 @@ export default function MezmurDisplay({ item, isCurrent = false }) {
     const timeout = setTimeout(() => {
       if (isCurrent) {
         playSound(item.audioUrl);
-        console.log('play');        
       } else if (isPlaying) {
         stopSound();
-        console.log('stop');    
       }
     }, 150);
     return () => clearTimeout(timeout);
+
   }, [isCurrent]);
 
   return (

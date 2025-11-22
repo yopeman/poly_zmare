@@ -86,7 +86,6 @@ export default function AdminManagement() {
         throw new Error(data.message || 'Failed to fetch admins');
       }
     } catch (error) {
-      console.error('Fetch admins error:', error);
       showAlert('Error', 'Failed to load admins. Please try again.');
     } finally {
       setLoading(false);
@@ -164,7 +163,6 @@ export default function AdminManagement() {
         throw new Error(data.message || 'Failed to update admin');
       }
     } catch (error) {
-      console.error('Update error:', error);
       showAlert('Error', error.message || 'Server error. Please try again.');
     }
   };
@@ -204,7 +202,6 @@ export default function AdminManagement() {
         throw new Error(data.message || 'Failed to delete admin');
       }
     } catch (error) {
-      console.error('Delete error:', error);
       showAlert('Error', error.message || 'Server error. Please try again.');
     }
   };
@@ -351,7 +348,7 @@ export default function AdminManagement() {
       {/* Admin List */}
       <FlatList
         data={admins}
-        keyExtractor={(item) => item._id}
+        // keyExtractor={(item) => item._id}
         renderItem={renderAdminItem}
         numColumns={Platform.OS === 'web' ? 2 : 1}
         contentContainerStyle={styles.list}

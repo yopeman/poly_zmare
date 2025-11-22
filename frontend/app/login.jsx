@@ -153,7 +153,6 @@ export default function LoginScreen() {
         );
       }
     } catch (error) {
-      console.error('Login error:', error);
       showAlert(ALERT.TITLES.ERROR, ALERT.MESSAGES.NETWORK_ERROR);
     } finally {
       setLoading(false);
@@ -184,7 +183,6 @@ export default function LoginScreen() {
         );
       }
     } catch (error) {
-      console.error('Forgot password error:', error);
       showAlert(ALERT.TITLES.ERROR, ALERT.MESSAGES.NETWORK_ERROR);
     } finally {
       setResetLoading(false);

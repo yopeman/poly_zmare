@@ -63,7 +63,6 @@ export default function UpdateMezmurScreen() {
       });
 
       if (result.canceled) {
-        console.log("User cancelled file picker");
         return;
       }
 
@@ -79,7 +78,6 @@ export default function UpdateMezmurScreen() {
         else setAudio(file);
       }
     } catch (error) {
-      console.error("File picker error:", error);
       Alert.alert("Error", "Failed to pick file");
     }
   };
@@ -103,7 +101,6 @@ export default function UpdateMezmurScreen() {
 
       setRecording(recording);
     } catch (error) {
-      console.error("Failed to start recording", error);
       Alert.alert("Error", "Failed to start recording");
     }
   };
@@ -123,13 +120,11 @@ export default function UpdateMezmurScreen() {
       }
       setRecording(null);
     } catch (error) {
-      console.error("Failed to stop recording", error);
       Alert.alert("Error", "Failed to stop recording");
     }
   };
 
   const handleUpdate = async () => {
-    console.log("Update button pressed - Starting validation");
 
     // Validation
     if (!title.trim()) {
@@ -174,7 +169,6 @@ export default function UpdateMezmurScreen() {
           type: image.type,
           name: image.name,
         });
-        console.log("Added image:", image.name);
       }
 
       if (audio) {
@@ -183,7 +177,6 @@ export default function UpdateMezmurScreen() {
           type: audio.type,
           name: audio.name,
         });
-        console.log("Added audio:", audio.name);
       }
 
       const response = await protectedApi.put(`/api/mezmurs/${item._id}`, formData, {
@@ -192,15 +185,12 @@ export default function UpdateMezmurScreen() {
         },
       });
 
-      console.log("Response received:", response.data);
-
       if (response.data.success) {
         Alert.alert("Success", "Mezmur updated successfully!");
       } else {
         Alert.alert("Error", response.data.message || "Failed to update mezmur");
       }
     } catch (error) {
-      console.error("Update error:", error);
       let errorMessage = error.response?.data?.message || error.message || "Failed to update mezmur";
       Alert.alert("Update Error", errorMessage);
     } finally {
@@ -254,7 +244,6 @@ export default function UpdateMezmurScreen() {
         }
       }
     } catch (error) {
-      console.error("Delete error:", error);
       const errorMsg = error.response?.data?.message || "Failed to delete";
       if (Platform.OS === "web") {
         window.alert(`Error: ${errorMsg}`);

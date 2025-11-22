@@ -28,7 +28,6 @@ const DownloadButton = ({ item }) => {
         if (supported) await Linking.openURL(url);
         else alert("Can't open the link on this device.");
       } catch (err) {
-        console.warn("open link error:", err);
       }
     }
   };

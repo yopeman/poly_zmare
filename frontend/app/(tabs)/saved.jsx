@@ -145,7 +145,7 @@ export default function SavedScreen() {
             />
           </View>
         )}
-        keyExtractor={(item) => item._id}
+        // keyExtractor={(item) => item._id}
         pagingEnabled
         showsVerticalScrollIndicator={false}
         snapToAlignment="start"

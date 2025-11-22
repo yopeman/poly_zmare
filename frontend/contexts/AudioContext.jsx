@@ -36,7 +36,6 @@ export const AudioProvider = ({ children }) => {
       currentAudioUrlRef.current = audioUrl;
       setIsPlaying(true);
     } catch (err) {
-      console.error('Error while playing sound:', err);
     }
   };
 
@@ -68,7 +67,6 @@ export const AudioProvider = ({ children }) => {
         }
       }
     } catch (err) {
-      console.error('Audio toggle error:', err);
     }
   };
 
