@@ -49,7 +49,7 @@ app.get("/reset-password", (req, res) => {
 mongoose.connect(process.env.MONGODB_URL)
     .catch(err => console.error('MongoDB connection error:', err));
 
-app.get('/api', (req, res) => {
+app.get('/', (req, res) => {
     res.status(200).json('Poly zmare server is live...');
 });
 
