@@ -142,12 +142,12 @@ export default function AdminRegister() {
           >
             {/* Header */}
             <View style={styles.header}>
-              <TouchableOpacity 
+              {/* <TouchableOpacity 
                 style={styles.backButton}
                 onPress={handleBack}
               >
                 <Ionicons name="arrow-back" size={24} color="#fff" />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
               <View style={styles.headerContent}>
                 <View style={styles.headerIcon}>
                   <Ionicons name="person-add" size={32} color="#3b82f6" />

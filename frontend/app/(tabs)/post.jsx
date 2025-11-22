@@ -391,7 +391,7 @@ export default function PostScreen() {
             ) : (
               <>
                 <Ionicons name="cloud-upload" size={20} color="#000" />
-                <Text style={styles.submitButtonText}>Publish Mezmur</Text>
+                <Text style={styles.submitButtonText}>Post Mezmur</Text>
               </>
             )}
           </TouchableOpacity>
