@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useAudio } from '@/contexts/AudioContext';
 import MezmurDisplay from '@/components/mezmurDisplay';
-import { searchMezmur } from '@/scripts/fetchMezmure';
+import { searchMezmur } from '@/scripts/fetchMezmur';
 import { useFocusEffect } from 'expo-router';
 
 export default function HomeScreen() {

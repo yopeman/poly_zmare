@@ -18,7 +18,7 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Markdown from "react-native-markdown-display";
 import { useRouter } from "expo-router";
-import { searchMezmur } from "@/scripts/fetchMezmure";
+import { searchMezmur } from "@/scripts/fetchMezmur";
 import { useAuth } from '../contexts/AuthContext';
 
 const { width } = Dimensions.get("window");

@@ -18,7 +18,7 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Markdown from "react-native-markdown-display";
 import { useRouter } from "expo-router";
-import { searchMezmur } from "@/scripts/fetchMezmure";
+import { searchMezmur } from "@/scripts/fetchMezmur";
 
 const { width } = Dimensions.get("window");
 const ITEM_WIDTH = (width - 48) / 2;

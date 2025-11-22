@@ -45,6 +45,6 @@ const storageWithFolder = multer.diskStorage({
   }
 });
 
-const upload = multer({ storage: storageWithFolder, fileFilter });
+const upload = multer({ storage, fileFilter });
 
 export default upload;

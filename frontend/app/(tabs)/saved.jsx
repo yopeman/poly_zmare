@@ -13,7 +13,7 @@ import { useFocusEffect } from 'expo-router';
 import { useAudio } from '@/contexts/AudioContext';
 import MezmurDisplay from '@/components/mezmurDisplay';
 import { getLikedMezmurs } from '@/scripts/like';
-import { fetchLikedMezmurs } from '@/scripts/fetchMezmure';
+import { fetchLikedMezmurs } from '@/scripts/fetchMezmur';
 
 export default function SavedScreen() {
   const [loading, setLoading] = useState(true);
