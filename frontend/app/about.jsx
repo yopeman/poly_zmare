@@ -6,7 +6,8 @@ import {
   ScrollView,
   StyleSheet,
   Linking,
-  Dimensions
+  Dimensions,
+  TouchableOpacity
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -14,7 +15,8 @@ const { width } = Dimensions.get('window');
 const APP_VERSION = "1.0.0";
 
 export default function AboutScreen({ navigation }) {
-  const handleOpenLink = async (url) => {
+  const handleOpenLink = async () => {
+    let url = 'https://t.me/mkpoly_mezmur';
     try {
       const supported = await Linking.canOpenURL(url);
       if (supported) await Linking.openURL(url);
@@ -28,13 +30,6 @@ export default function AboutScreen({ navigation }) {
     { icon: "musical-notes", text: "Stream and download audio", color: "#10b981" },
     { icon: "document-text", text: "Read poems (markdown or image)", color: "#8b5cf6" },
     { icon: "bookmark", text: "Bookmarks & Downloads", color: "#f59e0b" },
-  ];
-
-  const techStack = [
-    { name: "Backend", tech: "Node.js + Express", color: "#10b981" },
-    { name: "Database", tech: "MongoDB (Mongoose)", color: "#3b82f6" },
-    { name: "Files", tech: "Cloudinary", color: "#f59e0b" },
-    { name: "Mobile", tech: "React Native (Expo)", color: "#8b5cf6" },
   ];
 
   const objectives = [
@@ -54,11 +49,11 @@ export default function AboutScreen({ navigation }) {
       <View style={styles.headerSection}>
         <View style={styles.logoContainer}>
           <View style={styles.logo}>
-            <Ionicons name="musical-notes" size={36} color="#fff" />
+            <Ionicons name="musical-notes" size={48} color="#fff" />
           </View>
         </View>
         <Text style={styles.title}>Poly Zmare</Text>
-        <Text style={styles.subtitle}>Mezmur Library & Player</Text>
+        <Text style={styles.subtitle}>Mezmur Library & Player poly_zmare</Text>
         <View style={styles.versionBadge}>
           <Text style={styles.versionText}>v{APP_VERSION}</Text>
         </View>
@@ -120,6 +115,22 @@ export default function AboutScreen({ navigation }) {
         <Text style={[styles.cardText, { marginTop: 8 }]}>
           Built for the poly gibi gubae community
         </Text>
+      </View>
+
+      {/* Contacts */}
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Ionicons name="mail" size={24} color="#3b82f6" />
+          <Text style={styles.cardTitle}>Contacts</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          onPress={handleOpenLink}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="mail" size={20} color="#000" />
+          <Text style={styles.primaryBtnText}>Join In Telegram</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Footer */}
@@ -337,5 +348,22 @@ const styles = StyleSheet.create({
     color: '#6b7280',
     fontSize: 14,
     textAlign: 'center',
+  },
+  primaryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderRadius: 14,
+    flex: 1,
+    marginRight: 8,
+    justifyContent: "center",
+  },
+  primaryBtnText: { 
+    marginLeft: 8, 
+    fontWeight: "700", 
+    fontSize: 16, 
+    color: "#000" 
   },
 });

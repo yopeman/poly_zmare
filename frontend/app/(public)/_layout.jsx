@@ -30,7 +30,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="home"
+        name="index"
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
@@ -50,7 +50,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="search2"
+        name="search"
         options={{
           title: 'Search',
           tabBarIcon: ({ color, size }) => (
@@ -62,7 +62,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="saved2"
+        name="saved"
         options={{
           title: 'Liked',
           tabBarIcon: ({ color, size }) => (

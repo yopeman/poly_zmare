@@ -5,9 +5,22 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { AudioProvider } from '@/contexts/AudioContext';
 import { MaterialIcons } from "@expo/vector-icons";
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { View, ActivityIndicator } from 'react-native';
 
 const Screens = () => {
-  const { token } = useAuth();
+  const { token, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <View style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center'
+      }}>
+        <ActivityIndicator size='large' color='#f05' animating={true} />
+      </View>
+    );
+  }
 
   return (
     <>
@@ -30,13 +43,15 @@ const Screens = () => {
             backgroundColor: '#000000',
           },
         }}
-      >
-        <Stack.Screen
-          name={`${token ? '(tabs)' : 'default_tabs'}`}
-          options={{
-            headerShown: false,
-          }}
+      >     
+        <Stack.Screen 
+          name="(public)" 
+          options={{ headerShown: false }}
         />
+        {token && <Stack.Screen 
+          name="(protected)" 
+          options={{ headerShown: false }}
+        />}
         <Stack.Screen 
           name="search" 
           options={{
@@ -60,8 +75,8 @@ const Screens = () => {
             headerBackTitle: 'Back',
             headerShown: true,
             headerLeft: () => (
-              <Link href="/default_tabs">
-                <MaterialIcons name='arrow-back' color="#fff" size={32} style={{padding: 8, marginLeft: 4}} />
+              <Link href="/(public)" style={{marginRight: 24}}>
+                <MaterialIcons name='arrow-back' color="#fff" size={24}/>
               </Link>
             )
           }} 

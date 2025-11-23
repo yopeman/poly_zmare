@@ -39,7 +39,7 @@ app.use((req, res, next) => {
     res.header("Access-Control-Allow-Headers", "Content-Type");
     next();
 });
-// also make direct route for /reset-password (if you prefer not in /api)
+
 app.get("/reset-password", (req, res) => {
     const token = req.query.token || "";
     res.render("reset-password", { token });
@@ -50,6 +50,10 @@ mongoose.connect(process.env.MONGODB_URL)
     .catch(err => console.error('MongoDB connection error:', err));
 
 app.get('/', (req, res) => {
+    res.sendFile(path.json(__dirname, 'public', 'index.html'));
+});
+
+app.get('/api', (req, res) => {
     res.status(200).json('Poly zmare server is live...');
 });
 
