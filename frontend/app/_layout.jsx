@@ -5,12 +5,21 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { AudioProvider } from '@/contexts/AudioContext';
 import { MaterialIcons } from "@expo/vector-icons";
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { View, ActivityIndicator } from 'react-native';
 
 const Screens = () => {
   const { token, loading } = useAuth();
 
   if (loading) {
-    return <MaterialIcons name='loading' size={64} />
+    return (
+      <View style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center'
+      }}>
+        <ActivityIndicator size='large' color='#f05' animating={true} />
+      </View>
+    );
   }
 
   return (
