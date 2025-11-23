@@ -30,12 +30,14 @@ const Screens = () => {
             backgroundColor: '#000000',
           },
         }}
-      >
-        <Stack.Screen
-          name={`${token ? '(tabs)' : 'default_tabs'}`}
-          options={{
-            headerShown: false,
-          }}
+      >     
+        <Stack.Screen 
+          name="(tabs)" 
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen 
+          name="default_tabs" 
+          options={{ headerShown: false }}
         />
         <Stack.Screen 
           name="search" 
