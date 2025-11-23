@@ -7,7 +7,11 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 const Screens = () => {
-  const { token } = useAuth();
+  const { token, loading } = useAuth();
+
+  if (loading) {
+    return <MaterialIcons name='loading' size={64} />
+  }
 
   return (
     <>
@@ -32,13 +36,13 @@ const Screens = () => {
         }}
       >     
         <Stack.Screen 
-          name="(tabs)" 
+          name="(public)" 
           options={{ headerShown: false }}
         />
-        <Stack.Screen 
-          name="default_tabs" 
+        {token && <Stack.Screen 
+          name="(protected)" 
           options={{ headerShown: false }}
-        />
+        />}
         <Stack.Screen 
           name="search" 
           options={{
@@ -62,7 +66,7 @@ const Screens = () => {
             headerBackTitle: 'Back',
             headerShown: true,
             headerLeft: () => (
-              <Link href="/default_tabs">
+              <Link href="/(public)">
                 <MaterialIcons name='arrow-back' color="#fff" size={32} style={{padding: 8, marginLeft: 4}} />
               </Link>
             )
