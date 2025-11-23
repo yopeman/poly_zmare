@@ -29,13 +29,6 @@ export default function HelpScreen() {
     Linking.openURL(`mailto:${email}?subject=${subject}&body=${body}`);
   };
 
-  const openDocs = async () => {
-    const url = "https://example.com/docs";
-    const supported = await Linking.canOpenURL(url);
-    if (supported) await Linking.openURL(url);
-    else Alert.alert("Cannot open link", url);
-  };
-
   const supportItems = [
     {
       key: "markdown",
@@ -45,15 +38,8 @@ export default function HelpScreen() {
       content: (
         <View style={styles.cardBody}>
           <Text style={styles.bodyText}>
-            Use **Markdown** to format mezmur poems. This makes your poems searchable and
-            readable in the app.
+            Use Markdown to format mezmur poems. This makes your poems searchable and readable in the app.
           </Text>
-          <Text style={styles.listTitle}>Basic Formatting:</Text>
-          <Text style={styles.listItem}>• **Bold:** `**text**`</Text>
-          <Text style={styles.listItem}>• *Italic:* `*text*`</Text>
-          <Text style={styles.listItem}>• Headings: `#`, `##`, `###`</Text>
-          <Text style={styles.listItem}>• Lists: use `-` or `*` before each line</Text>
-          <Text style={styles.listItem}>• New paragraph: leave a blank line</Text>
 
           <Text style={[styles.listTitle, { marginTop: 16 }]}>Example:</Text>
           <View style={styles.codeBox}>
@@ -129,7 +115,7 @@ export default function HelpScreen() {
             How can I download a mezmur for offline?
           </Text>
           <Text style={styles.answer}>
-            Tap &quot;Download&quot; in the detail screen. It will appear under the Downloads tab.
+            Tap &quot;Download&quot; in the detail screen. It will appear in a files.
           </Text>
         </View>
       )
@@ -145,7 +131,7 @@ export default function HelpScreen() {
       {/* Header Section */}
       <View style={styles.headerSection}>
         <View style={styles.headerIcon}>
-          <Ionicons name="help-buoy" size={32} color="#3b82f6" />
+          <Ionicons name="help-circle" size={75} color="#3b82f6" />
         </View>
         <Text style={styles.header}>Help & Support</Text>
         <Text style={styles.subheader}>
@@ -209,15 +195,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   headerIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: '#1a1a1a',
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#2a2a2a',
+    borderColor: '#fff',
   },
   header: { 
     fontSize: 32, 

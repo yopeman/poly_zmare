@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Modal,
   Pressable,
+  Alert,
+  Platform
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useAuth } from '@/contexts/AuthContext';
@@ -21,6 +23,51 @@ const ThreeDotMenu = () => {
   const handleNavigate = (path) => {
     setVisible(false);
     router.push(path);
+  };
+
+
+  const showAlert = (title, message, isConfirmation = false) => {
+    return new Promise((resolve) => {
+      if (isConfirmation) {
+        if (Platform.OS === 'web') {
+          resolve(window.confirm(`${title}\n\n${message}`));
+        } else {
+          Alert.alert(
+            title,
+            message,
+            [
+              {
+                text: "Cancel",
+                style: "cancel",
+                onPress: () => resolve(false),
+              },
+              {
+                text: "OK",
+                onPress: () => resolve(true),
+              },
+            ],
+            { cancelable: false }
+          );
+        }
+      } else {
+        if (Platform.OS === 'web') {
+          alert(`${title}\n\n${message}`);
+          resolve(); // Resolve immediately for web alerts
+        } else {
+          Alert.alert(title, message);
+          resolve(); // Resolve immediately for mobile alerts
+        }
+      }
+    });
+  };
+
+  const handleLogout = async () => {
+    const confirmed = await showAlert("Logout", "Are you sure you want to logout?", true);
+    if (confirmed) {
+      setToken(null);
+      setAdminInfo(null);
+      router.replace('/(public)');
+    }
   };
 
   return (
@@ -50,11 +97,7 @@ const ThreeDotMenu = () => {
               <Text style={styles.menuText}>Login</Text>
             </Pressable>
             :
-            <Pressable style={styles.menuItem} onPress={() => {
-              setToken(null);
-              setAdminInfo(null);              
-              setTimeout(() => { router.replace('/'); }, 1000);
-            }}>
+            <Pressable style={styles.menuItem} onPress={handleLogout}>
               <Text style={styles.menuText}>Logout</Text>
             </Pressable>}
 
@@ -116,7 +159,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   menuHeader: {
-    fontSize: 16,
+    fontSize: 24,
     fontWeight: "bold",
     color: "#333",
     paddingHorizontal: 16,

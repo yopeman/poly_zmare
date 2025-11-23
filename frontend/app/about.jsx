@@ -30,13 +30,6 @@ export default function AboutScreen({ navigation }) {
     { icon: "bookmark", text: "Bookmarks & Downloads", color: "#f59e0b" },
   ];
 
-  const techStack = [
-    { name: "Backend", tech: "Node.js + Express", color: "#10b981" },
-    { name: "Database", tech: "MongoDB (Mongoose)", color: "#3b82f6" },
-    { name: "Files", tech: "Cloudinary", color: "#f59e0b" },
-    { name: "Mobile", tech: "React Native (Expo)", color: "#8b5cf6" },
-  ];
-
   const objectives = [
     "Centralize mezmur content (audio + poem)",
     "Provide online streaming & offline downloads",
@@ -54,7 +47,7 @@ export default function AboutScreen({ navigation }) {
       <View style={styles.headerSection}>
         <View style={styles.logoContainer}>
           <View style={styles.logo}>
-            <Ionicons name="musical-notes" size={36} color="#fff" />
+            <Ionicons name="musical-notes" size={48} color="#fff" />
           </View>
         </View>
         <Text style={styles.title}>Poly Zmare</Text>

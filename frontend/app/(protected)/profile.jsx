@@ -140,7 +140,8 @@ export default function ProfileScreen() {
     showAlert("Logout", "Are you sure you want to logout?", true).then((confirmed) => {
       if (confirmed) {
         setToken(null);
-        router.replace('/login');
+        setAdminInfo(null);
+        router.replace('/(public)');
       }
     });
   };
