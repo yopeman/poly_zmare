@@ -5,10 +5,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Linking,
   Platform,
-  Alert,
-  Animated,
   Dimensions
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -20,13 +17,6 @@ export default function HelpScreen() {
 
   const toggleSection = (key) => {
     setExpanded(expanded === key ? null : key);
-  };
-
-  const handleEmail = () => {
-    const email = "support@poly-zmare.app";
-    const subject = encodeURIComponent("Poly Zmare App - Help Request");
-    const body = encodeURIComponent("Hello Poly Zmare team,\n\n");
-    Linking.openURL(`mailto:${email}?subject=${subject}&body=${body}`);
   };
 
   const supportItems = [
@@ -164,18 +154,6 @@ export default function HelpScreen() {
           {expanded === item.key && item.content}
         </TouchableOpacity>
       ))}
-
-      {/* Action Buttons */}
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={styles.primaryBtn}
-          onPress={handleEmail}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="mail" size={20} color="#000" />
-          <Text style={styles.primaryBtnText}>Contact Support</Text>
-        </TouchableOpacity>
-      </View>
     </ScrollView>
   );
 }
