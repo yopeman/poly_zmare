@@ -50,7 +50,8 @@ mongoose.connect(process.env.MONGODB_URL)
     .catch(err => console.error('MongoDB connection error:', err));
 
 app.get('/', (req, res) => {
-    res.sendFile(path.json(__dirname, 'public', 'index.html'));
+    res.status(200).json('Poly zmare server is live...');
+    // res.sendFile(path.json(__dirname, 'public', 'index.html'));
 });
 
 app.get('/api', (req, res) => {
