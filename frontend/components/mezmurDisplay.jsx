@@ -36,7 +36,6 @@ export default function MezmurDisplay({ item, isCurrent = false }) {
           <Image
             source={{ uri: item.poemContent }}
             style={styles.backgroundImage}
-            blurRadius={2}
           />
         )}
       <View style={styles.overlay} />
@@ -94,7 +93,12 @@ const styles = StyleSheet.create({
   backgroundImage: {
     width: '100%',
     height: '100%',
+    resizeMode: 'contain',
+    alignSelf: 'center',
     position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
   },
   textBackground: {
     width: '100%',
