@@ -25,7 +25,7 @@ export default function MezmurDisplay({ item, isCurrent = false }) {
       } else if (isPlaying) {
         stopSound();
       }
-    }, 150); // 150
+    }, 1); // 150
     return () => clearTimeout(timeout);
 
   }, [isCurrent]);
