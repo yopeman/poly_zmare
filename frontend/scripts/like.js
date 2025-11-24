@@ -41,7 +41,7 @@ export const saveLikedMezmur = async (id) => {
  */
 export const getLikedMezmurs = async () => {
   const likedIds = await loadLikedIds();
-  return likedIds;
+  return likedIds.filter((id) => id !== null);
 };
 
 /**
