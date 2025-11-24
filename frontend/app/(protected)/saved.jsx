@@ -63,15 +63,15 @@ export default function SavedScreen() {
     }, [])
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {        
-        (async () => {
-          await stopSound();
-        })()
-      };
-    }, [])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     return () => {        
+  //       (async () => {
+  //         await stopSound();
+  //       })()
+  //     };
+  //   }, [])
+  // );
 
   const fetchMezmurs = async () => {
     const listOfIds = await getLikedMezmurs();

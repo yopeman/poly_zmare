@@ -20,12 +20,12 @@ export default function MezmurDisplay({ item, isCurrent = false }) {
   useEffect(() => {
 
     const timeout = setTimeout(() => {
-      if (isCurrent) {
+      if (isCurrent) {        
         playSound(item.audioUrl);
       } else if (isPlaying) {
         stopSound();
       }
-    }, 150);
+    }, 150); // 150
     return () => clearTimeout(timeout);
 
   }, [isCurrent]);

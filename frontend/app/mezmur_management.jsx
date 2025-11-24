@@ -154,10 +154,12 @@ const MezmurManagementScreen = () => {
     
     return {
       id: data._id || data.id || Math.random().toString(36).substr(2, 9),
+      _id: data._id || data.id || Math.random().toString(36).substr(2, 9),
       title: data.title || 'Untitled',
       zemary: data.zemary || '',
       poemType: data.poemType || 'markdown',
       poemContent: data.poemContent || '',
+      audioUrl: data.audioUrl || ''
     };
   };
 

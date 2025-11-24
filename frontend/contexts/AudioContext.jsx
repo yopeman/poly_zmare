@@ -15,7 +15,8 @@ export const AudioProvider = ({ children }) => {
           await currentAudio.stopAsync();
           await currentAudio.unloadAsync();
           setCurrentAudio(null);
-        } catch (error) {     
+        } catch (error) {
+          console.error(error);           
         }
       }
 

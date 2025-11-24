@@ -30,15 +30,15 @@ export default function HomeScreen() {
   const LIMIT = 25;
   const ITEM_HEIGHT = height * 0.95;
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {        
-        (async () => {
-          await stopSound();
-        })()
-      };
-    }, [])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     return () => {        
+  //       (async () => {
+  //         await stopSound();
+  //       })()
+  //     };
+  //   }, [])
+  // );
 
   const onScroll = useCallback((event) => {
     const offsetY = event.nativeEvent.contentOffset.y;

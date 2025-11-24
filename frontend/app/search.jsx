@@ -149,6 +149,7 @@ const SearchScreen = () => {
       zemary: data.zemary || '',
       poemType: data.poemType || 'markdown',
       poemContent: data.poemContent || '',
+      audioUrl: data.audioUrl || ''
     };
   };
 
