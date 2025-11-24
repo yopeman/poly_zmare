@@ -19,7 +19,7 @@ const LikeButton = ({ item }) => {
     if (liked) {
       await removeLikedMezmur(item._id);
       setLiked(false);
-    } else {
+    } else if(item._id) {
       await saveLikedMezmur(item._id);
       setLiked(true);
     }

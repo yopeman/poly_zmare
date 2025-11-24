@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, Stack } from 'expo-router';
+import { Link, Stack , useRouter} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { AudioProvider } from '@/contexts/AudioContext';
@@ -8,7 +8,18 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { View, ActivityIndicator } from 'react-native';
 
 const Screens = () => {
-  const { token, loading } = useAuth();
+  const { token, loading, isAuthenticated } = useAuth();
+  const router = useRouter();
+
+  React.useEffect(() => {
+    if (!loading) {
+      if (isAuthenticated) {
+        router.replace('/(protected)');
+      } else {
+        router.push('/(public)');
+      }
+    }
+  }, [isAuthenticated, loading]);
 
   if (loading) {
     return (

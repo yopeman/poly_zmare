@@ -143,7 +143,7 @@ export default function UpdateMezmurScreen() {
       Alert.alert("Error", "Please select an image or keep the existing one");
       return;
     }
-    if (!item?._id) {
+    if (!item?.id) {
       Alert.alert("Error", "Invalid mezmur ID");
       return;
     }
@@ -179,7 +179,7 @@ export default function UpdateMezmurScreen() {
         });
       }
 
-      const response = await protectedApi.put(`/api/mezmurs/${item._id}`, formData, {
+      const response = await protectedApi.put(`/api/mezmurs/${item.id}`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -199,7 +199,9 @@ export default function UpdateMezmurScreen() {
   };
 
   const handleDelete = async () => {
-    if (!item?._id) {
+    console.log(item);
+    
+    if (!item?.id) {
       Alert.alert("Error", "Invalid mezmur ID");
       return;
     }
@@ -226,7 +228,7 @@ export default function UpdateMezmurScreen() {
 
     try {
       setLoading(true);
-      const response = await protectedApi.delete(`/api/mezmurs/${item._id}`);
+      const response = await protectedApi.delete(`/api/mezmurs/${item.id}`);
 
       if (response.data.success) {
         if (Platform.OS === "web") {

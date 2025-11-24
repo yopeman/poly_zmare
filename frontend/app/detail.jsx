@@ -1,29 +1,38 @@
-import React, { useEffect } from 'react';
-import { useLocalSearchParams } from "expo-router";
+import React, { useCallback, useState } from 'react';
+import { useLocalSearchParams, useFocusEffect } from "expo-router";
 import MezmurDisplay from '@/components/mezmurDisplay';
 import {
   StyleSheet, 
   Text, 
   View,
 } from 'react-native';
-import { useAudio } from '@/contexts/AudioContext'; // Import the audio context
+import { useAudio } from '@/contexts/AudioContext';
 
 export default function DetailScreen() {
   const { mezmur } = useLocalSearchParams();
   const item = mezmur ? JSON.parse(mezmur) : null;
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Use the audio context
-  const { playSound, toggleSound, isPlaying } = useAudio();
+  const { stopSound } = useAudio();
 
-  // Play sound when component mounts
-  useEffect(() => { 
-    if (item?.audioUrl) {
-      playSound(item.audioUrl);
-    }
-  }, []);
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     return () => {        
+  //       (async () => {
+  //         await stopSound();
+  //       })()
+  //     };
+  //   }, [])
+  // );
 
-  // Note: Audio cleanup is now handled by the AudioContext provider
-  // so we don't need the cleanup useEffect anymore
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshing(true);
+      return () => {
+        setRefreshing(false);
+      };
+    }, [])
+  );
 
   if (!item) {
     return (
@@ -35,9 +44,8 @@ export default function DetailScreen() {
 
   return (
     <MezmurDisplay 
-      item={item} 
-      toggleSound={toggleSound}
-      isPlaying={isPlaying}
+      item={item}
+      isCurrent={refreshing}
     />
   );
 }

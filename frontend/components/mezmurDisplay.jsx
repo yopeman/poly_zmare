@@ -20,12 +20,12 @@ export default function MezmurDisplay({ item, isCurrent = false }) {
   useEffect(() => {
 
     const timeout = setTimeout(() => {
-      if (isCurrent) {
+      if (isCurrent) {        
         playSound(item.audioUrl);
       } else if (isPlaying) {
         stopSound();
       }
-    }, 150);
+    }, 1); // 150
     return () => clearTimeout(timeout);
 
   }, [isCurrent]);
@@ -36,7 +36,6 @@ export default function MezmurDisplay({ item, isCurrent = false }) {
           <Image
             source={{ uri: item.poemContent }}
             style={styles.backgroundImage}
-            blurRadius={2}
           />
         )}
       <View style={styles.overlay} />
@@ -94,7 +93,12 @@ const styles = StyleSheet.create({
   backgroundImage: {
     width: '100%',
     height: '100%',
+    resizeMode: 'contain',
+    alignSelf: 'center',
     position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
   },
   textBackground: {
     width: '100%',

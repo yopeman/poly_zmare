@@ -15,9 +15,7 @@ export const protectedApi = axios.create({
 
 protectedApi.interceptors.request.use(async (config) => {
   try {
-    const token = await AsyncStorage.getItem("token") || 
-                  await AsyncStorage.getItem("authToken") ||
-                  await AsyncStorage.getItem("userToken");
+    const token = await AsyncStorage.getItem("@auth_token");
     
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

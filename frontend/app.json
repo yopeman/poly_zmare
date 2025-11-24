@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Poly Zmare",
-    "slug": "poly-zmare",
+    "slug": "poly-zmare-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
@@ -48,9 +48,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "3d19f727-2951-4fdb-a8bc-05f2bd37ed0f"
+        "projectId": "c34e8972-df4c-4814-bbaa-85c3d2ee1cc5"
       }
     },
-    "owner": "ha-refer"
+    "owner": "j16912031"
   }
 }
